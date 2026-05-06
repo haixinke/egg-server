@@ -1,0 +1,73 @@
+schema: spec-driven
+
+# Project context (optional)
+# This is shown to AI when creating artifacts.
+# Add your tech stack, conventions, style guides, domain knowledge, etc.
+context: |
+  AI情感陪伴产品 - 结合中国周易八字和现代AI的智能情感陪伴平台
+
+  Tech Stack:
+  - Backend: Java 17, Spring Boot 3.1, MyBatis-Plus
+  - Database: PostgreSQL 15 with pgvector (hnsw索引), Redis 7.0
+  - Frontend: Vue.js 3 (Web), 微信小程序原生
+  - LLM: 多模型适配（智谱AI/通义千问/Kimi）
+  - Vector Service: 智谱AI Embedding（数据不出境）
+
+  Architecture:
+  - 模块化单体架构（MVP阶段）→ 预留微服务拆分空间
+  - 六大核心模块：user-module, ai-module, chat-module, memory-module, knowledge-module, platform-module
+  - 模块依赖规则：上层调用下层，同层通过领域事件通信
+
+  Core Features:
+  - 八字五行性格系统（金木水火土，AI根据激活时间计算）
+  - AI成长机制（隐式成长 + 成长引擎 + 成长记录）
+  - 双层记忆系统（结构化记忆 + 全量对话历史，冷热分离）
+  - 智能提示词构建（动态组合 + 情绪适配 + 知识注入）
+
+  Key Conventions:
+  - 文档语言：中文
+  - 遵循OpenSpec标准
+  - 模块化设计，高内聚低耦合
+  - 性能目标：P50 <1.5s, P95 <2.5s, P99 <3s
+  - 数据安全：所有数据存储在中国境内
+
+  Business Model:
+  - MVP阶段：免费使用
+  - 后续迭代：付费订阅
+
+  Development Timeline:
+  - 2个月MVP（8周全职开发）
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+rules:
+  proposal:
+    - 使用中文撰写
+    - 包含产品愿景、核心价值、目标用户、商业模式
+    - 明确MVP功能范围（必须包含 vs 不包含）
+    - 分析技术能力和影响
+    - 说明开发周期和里程碑
+
+  design:
+    - 使用中文撰写
+    - 包含系统架构图和模块依赖关系
+    - 详细的数据库schema（含表结构、索引策略、分区策略）
+    - 安全和性能优化方案
+    - 部署架构和运维方案
+    - 关键技术决策和演进路径
+
+  api-spec:
+    - 使用中文撰写
+    - REST API路径规范（小写 + 连字符）
+    - 详细的请求/响应格式（含JSON示例）
+    - WebSocket协议说明
+    - 认证授权机制（JWT双端适配）
+    - 错误码和错误处理
+    - 限流和安全策略
+
+  tasks:
+    - 按模块组织任务（user-module, ai-module等）
+    - 每个任务预估2-4小时
+    - 明确任务依赖关系
+    - 标注优先级（P0/P1/P2）
+    - 包含测试要求

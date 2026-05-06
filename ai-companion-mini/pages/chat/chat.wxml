@@ -1,0 +1,183 @@
+<wxs module="util" src="../../utils/util.wxs" />
+<view class="chat-page" bindtouchstart="onTouchStart" bindtouchmove="onTouchMove" bindtouchend="onTouchEnd">
+  <!-- 自定义导航栏 -->
+  <view class="custom-nav" style="padding-top: {{statusBarHeight}}px;">
+    <view class="custom-nav__bar">
+      <view class="custom-nav__left">
+        <view class="custom-nav__btn" bindtap="toggleDrawer">
+          <view class="custom-nav__icon-lines">
+            <view class="custom-nav__line"></view>
+            <view class="custom-nav__line"></view>
+            <view class="custom-nav__line"></view>
+          </view>
+        </view>
+        <view class="custom-nav__pet" bindtap="togglePanel">
+          <pet-avatar size="36" name="{{petInfo.name}}" element="{{petInfo.mainElementLabel || petInfo.mainElement}}" />
+          <view class="custom-nav__pet-info" wx:if="{{petInfo.name}}">
+            <text class="custom-nav__name">{{petInfo.name}}</text>
+            <text class="custom-nav__level" wx:if="{{petInfo.mainElementLabel}}">{{petInfo.mainElementLabel}} · {{petInfo.zodiacSignName || ''}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 占位：导航栏高度 -->
+  <view style="height: {{statusBarHeight + 44}}px;"></view>
+
+  <!-- 宠物/情绪面板（悬浮浮层） -->
+  <view class="pet-panel-mask" wx:if="{{!panelCollapsed}}" bindtap="togglePanel"></view>
+  <view class="pet-panel anim-fade-in" wx:if="{{!panelCollapsed}}">
+    <view class="pet-panel__header">
+      <pet-avatar size="72" name="{{petInfo.name}}" element="{{petInfo.mainElementLabel || petInfo.mainElement}}" />
+      <view class="pet-panel__info">
+        <text class="pet-panel__name" wx:if="{{!isEditing}}">{{petInfo.name || '笨笨'}}</text>
+        <input wx:else class="pet-panel__edit-input" value="{{editName}}" bindinput="onNameInput" placeholder="输入名称" maxlength="64" focus="{{isEditing}}" />
+        <text class="pet-panel__element" wx:if="{{petInfo.mainElementLabel}}">{{petInfo.mainElementLabel}} · {{petInfo.zodiacSignName || ''}}</text>
+      </view>
+      <view class="pet-panel__edit-btn" wx:if="{{!isEditing}}" bindtap="startEdit">
+        <text>编辑</text>
+      </view>
+    </view>
+
+    <!-- 编辑模式：出生日期 -->
+    <view class="pet-panel__edit-section" wx:if="{{isEditing}}">
+      <text class="pet-panel__edit-label">出生日期</text>
+      <picker mode="date" value="{{editBirthDate}}" bindchange="onBirthDateChange" start="1920-01-01" end="2030-12-31">
+        <view class="pet-panel__edit-picker">
+          <text>{{editBirthDate || '请选择出生日期'}}</text>
+          <text class="pet-panel__edit-arrow">›</text>
+        </view>
+      </picker>
+      <picker mode="time" value="{{editBirthTime}}" bindchange="onBirthTimeChange">
+        <view class="pet-panel__edit-picker">
+          <text>{{editBirthTime || '请选择出生时间'}}</text>
+          <text class="pet-panel__edit-arrow">›</text>
+        </view>
+      </picker>
+      <view class="pet-panel__edit-tip">修改出生日期将重新计算八字、五行、星座和性格</view>
+      <view class="pet-panel__edit-actions">
+        <view class="pet-panel__cancel-btn" bindtap="cancelEdit">取消</view>
+        <view class="pet-panel__save-btn" bindtap="savePetInfo">保存</view>
+      </view>
+    </view>
+
+    <!-- 性格进度条 -->
+    <view class="personality-bars" wx:if="{{petInfo.personality}}">
+      <view class="personality-bar">
+        <text class="personality-bar__label">理性</text>
+        <view class="progress-bar">
+          <view class="progress-bar__fill" style="width: {{petInfo.personality.rationality * 100}}%; background: linear-gradient(90deg, #87867f, #b0aea5);"></view>
+        </view>
+        <text class="personality-bar__value">{{util.toFixed(petInfo.personality.rationality * 100, 0)}}%</text>
+      </view>
+      <view class="personality-bar">
+        <text class="personality-bar__label">共情</text>
+        <view class="progress-bar">
+          <view class="progress-bar__fill" style="width: {{petInfo.personality.empathy * 100}}%; background: linear-gradient(90deg, #c96442, #d97757);"></view>
+        </view>
+        <text class="personality-bar__value" style="color: #c96442;">{{util.toFixed(petInfo.personality.empathy * 100, 0)}}%</text>
+      </view>
+      <view class="personality-bar">
+        <text class="personality-bar__label">幽默</text>
+        <view class="progress-bar">
+          <view class="progress-bar__fill" style="width: {{petInfo.personality.humor * 100}}%; background: linear-gradient(90deg, #d4a054, #e8c88a);"></view>
+        </view>
+        <text class="personality-bar__value" style="color: #b07d3a;">{{util.toFixed(petInfo.personality.humor * 100, 0)}}%</text>
+      </view>
+    </view>
+
+    <!-- 情绪进度条 -->
+    <view class="emotion-section" wx:if="{{currentEmotionType}}">
+      <text class="emotion-section__label">当前用户情绪：{{currentEmotionLabel}}</text>
+      <view class="emotion-bar" style="--emotion-color: {{currentEmotionColor}};">
+        <view class="progress-bar">
+          <view class="progress-bar__fill" style="width: {{currentEmotionScore}}%; background: {{currentEmotionColor}};"></view>
+        </view>
+        <text class="emotion-bar__value">{{currentEmotionScore}}%</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 面板折叠时的展开按钮 -->
+  <!-- <view class="panel-expand" wx:if="{{panelCollapsed}}" bindtap="togglePanel">
+    <text>宠物信息</text>
+  </view> -->
+
+  <!-- 聊天消息区 -->
+  <view class="chat-messages" wx:if="{{currentConversation}}">
+    <block wx:for="{{messages}}" wx:key="id">
+      <chat-bubble role="{{item.role}}" content="{{item.content}}" time="{{item.createdAt}}" message-id="{{item.id}}" bind:prompttap="onShowPrompt" />
+    </block>
+    <view class="chat-loading" wx:if="{{sending}}">
+      <view class="chat-loading__dots">
+        <view class="chat-loading__dot"></view>
+        <view class="chat-loading__dot"></view>
+        <view class="chat-loading__dot"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 无对话时的提示 -->
+  <view class="empty-state" wx:if="{{!currentConversation}}">
+    <view class="empty-state__visual">
+      <view class="empty-state__circle"></view>
+      <view class="empty-state__circle small"></view>
+    </view>
+    <text class="empty-state__title">开始和{{petInfo.name || '笨笨'}}聊天吧</text>
+    <text class="empty-state__text">它会认真倾听你的每一句话</text>
+    <button class="btn-primary empty-state__btn" bindtap="onCreateConversation" style="margin-top: 40rpx; width: 320rpx;">开始新对话</button>
+  </view>
+
+  <!-- 输入区域 -->
+  <view class="chat-input-bar" wx:if="{{currentConversation}}">
+    <view class="chat-input-bar__inner">
+      <input
+        class="chat-input-bar__input"
+        placeholder="说点什么..."
+        placeholder-class="chat-input-bar__placeholder"
+        value="{{inputText}}"
+        bindinput="onInput"
+        bindconfirm="onSend"
+        confirm-type="send"
+        disabled="{{sending}}"
+      />
+      <view
+        class="chat-input-bar__send {{sending || !util.trim(inputText) ? 'chat-input-bar__send--disabled' : ''}}"
+        bindtap="onSend"
+      >
+        <view class="chat-input-bar__send-icon" wx:if="{{!sending}}"></view>
+        <view class="chat-input-bar__send-loading" wx:if="{{sending}}"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 提示词弹窗 -->
+  <prompt-modal visible="{{showPromptModal}}" content="{{promptContent}}" bind:close="onClosePromptModal" />
+
+  <!-- 对话列表抽屉 -->
+  <view class="drawer-mask" wx:if="{{showDrawer}}" bindtap="onDrawerMaskTap"></view>
+  <view class="drawer {{showDrawer ? 'drawer--open' : ''}}" style="padding-top: {{statusBarHeight}}px;">
+    <view class="drawer__header">
+      <text class="drawer__title">对话列表</text>
+      <view class="drawer__new" bindtap="onCreateConversation">
+        <text>+ 新建</text>
+      </view>
+    </view>
+    <scroll-view class="drawer__list" scroll-y enhanced show-scrollbar="{{false}}">
+      <view
+        class="drawer__item {{currentConversation && currentConversation.id === item.id ? 'drawer__item--active' : ''}}"
+        wx:for="{{conversations}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onSelectConversation"
+      >
+        <text class="drawer__item-title">{{item.title || '未命名对话'}}</text>
+        <text class="drawer__item-time">{{item.lastMessageAt ? util.slice(item.lastMessageAt, 5, 16) : ''}}</text>
+      </view>
+      <view class="empty-state" wx:if="{{conversations.length === 0}}">
+        <text class="empty-state__text">还没有对话，创建一个吧</text>
+      </view>
+    </scroll-view>
+  </view>
+</view>

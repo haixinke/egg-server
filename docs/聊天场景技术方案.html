@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI情感陪伴 - 聊天场景技术方案</title>
+<style>
+  :root {
+    --primary: #1a365d;
+    --primary-light: #2c5282;
+    --accent: #3182ce;
+    --accent-light: #ebf8ff;
+    --text: #1a202c;
+    --text-secondary: #4a5568;
+    --text-light: #718096;
+    --bg: #f7fafc;
+    --bg-card: #ffffff;
+    --border: #e2e8f0;
+    --success: #38a169;
+    --warning: #d69e2e;
+    --danger: #e53e3e;
+    --purple: #805ad5;
+    --teal: #319795;
+    --orange: #dd6b20;
+    --pink: #d53f8c;
+    --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+    --radius: 12px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 50%, var(--accent) 100%);
+    color: white;
+    padding: 48px 40px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -30%;
+    left: -10%;
+    width: 400px;
+    height: 400px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.03);
+  }
+  .header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    position: relative;
+    letter-spacing: 1px;
+  }
+  .header .subtitle {
+    font-size: 16px;
+    opacity: 0.85;
+    position: relative;
+    font-weight: 400;
+  }
+  .header .meta {
+    margin-top: 20px;
+    font-size: 13px;
+    opacity: 0.65;
+    position: relative;
+  }
+  /* Container */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 24px 60px;
+  }
+  /* TOC */
+  .toc {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 24px 32px;
+    margin-bottom: 32px;
+    box-shadow: var(--shadow);
+    border-left: 4px solid var(--accent);
+  }
+  .toc h2 {
+    font-size: 18px;
+    color: var(--primary);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 8px 24px;
+  }
+  .toc a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 14px;
+    padding: 4px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.2s;
+  }
+  .toc a:hover { color: var(--accent); }
+  .toc .toc-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  /* Section */
+  .section {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow);
+  }
+  .section-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 6px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--primary);
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .section-desc {
+    color: var(--text-light);
+    font-size: 14px;
+    margin-top: -10px;
+    margin-bottom: 20px;
+  }
+  h3 {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 24px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  h3 .icon {
+    font-size: 18px;
+  }
+  h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 18px 0 8px;
+  }
+  p { margin-bottom: 10px; color: var(--text-secondary); }
+  /* Flow diagram */
+  .flow-container {
+    background: linear-gradient(135deg, #f0f5ff 0%, #ebf4ff 100%);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin: 16px 0;
+    overflow-x: auto;
+  }
+  .flow-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+    padding: 6px 0;
+  }
+  .flow-step {
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-align: center;
+    min-width: 90px;
+  }
+  .flow-step.sync { background: var(--accent); color: white; }
+  .flow-step.async { background: var(--purple); color: white; }
+  .flow-step.data { background: var(--teal); color: white; }
+  .flow-step.output { background: var(--success); color: white; }
+  .flow-arrow {
+    color: var(--text-light);
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .flow-label {
+    font-size: 12px;
+    color: var(--text-light);
+    margin-bottom: 8px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  /* Table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 16px;
+    font-size: 14px;
+  }
+  th {
+    background: var(--primary);
+    color: white;
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  th:first-child { border-radius: 8px 0 0 0; }
+  th:last-child { border-radius: 0 8px 0 0; }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+  }
+  tr:last-child td:first-child { border-radius: 0 0 0 8px; }
+  tr:last-child td:last-child { border-radius: 0 0 8px 0; }
+  tr:hover td { background: #f7fafc; }
+  /* Cards */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    transition: box-shadow 0.2s;
+  }
+  .card:hover { box-shadow: var(--shadow); }
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .card-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .card-icon.blue { background: #ebf8ff; }
+  .card-icon.green { background: #f0fff4; }
+  .card-icon.purple { background: #faf5ff; }
+  .card-icon.orange { background: #fffaf0; }
+  .card-icon.pink { background: #fff5f7; }
+  .card-icon.teal { background: #e6fffa; }
+  .card-title {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text);
+  }
+  .card-body {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.8;
+  }
+  /* Code block */
+  .code-block {
+    background: #1a202c;
+    color: #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-x: auto;
+    margin: 12px 0;
+    position: relative;
+  }
+  .code-block .comment { color: #718096; }
+  .code-block .keyword { color: #90cdf4; }
+  .code-block .string { color: #9ae6b4; }
+  .code-block .number { color: #fbd38d; }
+  .code-label {
+    font-size: 12px;
+    color: var(--text-light);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  /* Badge */
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .badge.blue { background: #ebf8ff; color: var(--accent); }
+  .badge.green { background: #f0fff4; color: var(--success); }
+  .badge.purple { background: #faf5ff; color: var(--purple); }
+  .badge.orange { background: #fffaf0; color: var(--orange); }
+  .badge.red { background: #fff5f5; color: var(--danger); }
+  /* Highlight box */
+  .highlight-box {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+  .highlight-box strong { color: var(--primary); }
+  .highlight-box.warning {
+    border-left-color: var(--warning);
+    background: #fffff0;
+  }
+  .highlight-box.success {
+    border-left-color: var(--success);
+    background: #f0fff4;
+  }
+  /* Formula */
+  .formula {
+    background: #f7fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 24px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--primary);
+    margin: 12px 0;
+    letter-spacing: 0.5px;
+  }
+  .formula-desc {
+    font-size: 13px;
+    color: var(--text-light);
+    text-align: center;
+    margin-top: 4px;
+  }
+  /* List */
+  .styled-list {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0;
+  }
+  .styled-list li {
+    padding: 6px 0 6px 24px;
+    position: relative;
+    color: var(--text-secondary);
+    font-size: 14px;
+  }
+  .styled-list li::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 13px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  /* Emotion colors */
+  .emotion-tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 2px;
+  }
+  .emotion-tag.happy { background: #fefcbf; color: #975a16; }
+  .emotion-tag.sad { background: #bee3f8; color: #2a4365; }
+  .emotion-tag.angry { background: #fed7d7; color: #9b2c2c; }
+  .emotion-tag.neutral { background: #e2e8f0; color: #4a5568; }
+  .emotion-tag.lonely { background: #e9d8fd; color: #553c9a; }
+  .emotion-tag.anxious { background: #feebc8; color: #9c4221; }
+  .emotion-tag.grateful { background: #c6f6d5; color: #276749; }
+  .emotion-tag.confused { background: #e2e8f0; color: #718096; }
+  .emotion-tag.excited { background: #fefcbf; color: #975a16; }
+  /* Comparison */
+  .comparison {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .comparison-item {
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .comparison-item.sync-item { border-top: 3px solid var(--accent); }
+  .comparison-item.async-item { border-top: 3px solid var(--purple); }
+  .comparison-item h4 {
+    margin-top: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 24px;
+    color: var(--text-light);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+  }
+  /* Print */
+  @media print {
+    .header { padding: 32px 20px; }
+    .section { break-inside: avoid; box-shadow: none; border: 1px solid var(--border); }
+    .container { padding: 20px 16px; }
+  }
+  /* WuXing diagram */
+  .wuxi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .wuxi-card {
+    text-align: center;
+    padding: 16px 8px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+  }
+  .wuxi-card.metal { border-color: #d69e2e; background: #fffff0; }
+  .wuxi-card.wood { border-color: #38a169; background: #f0fff4; }
+  .wuxi-card.water { border-color: #3182ce; background: #ebf8ff; }
+  .wuxi-card.fire { border-color: #e53e3e; background: #fff5f5; }
+  .wuxi-card.earth { border-color: #805ad5; background: #faf5ff; }
+  .wuxi-card .element-char {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .wuxi-card.metal .element-char { color: #d69e2e; }
+  .wuxi-card.wood .element-char { color: #38a169; }
+  .wuxi-card.water .element-char { color: #3182ce; }
+  .wuxi-card.fire .element-char { color: #e53e3e; }
+  .wuxi-card.earth .element-char { color: #805ad5; }
+  .wuxi-card .element-name {
+    font-size: 12px;
+    color: var(--text-light);
+    margin-bottom: 6px;
+  }
+  .wuxi-card .element-trait {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+  /* Growth stage */
+  .stage-bar {
+    display: flex;
+    height: 36px;
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 12px 0;
+  }
+  .stage-segment {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: white;
+    padding: 0 8px;
+  }
+  .stage-segment.s1 { background: #90cdf4; color: #2a4365; flex: 5; }
+  .stage-segment.s2 { background: #68d391; color: #22543d; flex: 5; }
+  .stage-segment.s3 { background: #f6ad55; color: #7b341e; flex: 10; }
+  .stage-segment.s4 { background: #fc8181; color: #742a2a; flex: 10; }
+  .stage-legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 8px 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .stage-legend span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .stage-legend .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+  /* Scenario box */
+  .scenario-box {
+    background: linear-gradient(135deg, #f0fff4 0%, #ebf8ff 100%);
+    border: 1px solid #c6f6d5;
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 16px 0;
+  }
+  .scenario-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--success);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+  .scenario-chat {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .scenario-msg {
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    max-width: 85%;
+    line-height: 1.6;
+  }
+  .scenario-msg.user {
+    background: var(--accent);
+    color: white;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+  }
+  .scenario-msg.ai {
+    background: white;
+    color: var(--text);
+    align-self: flex-start;
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+  }
+  .scenario-msg .label {
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.7;
+    margin-bottom: 2px;
+  }
+  /* Visual steps */
+  .visual-steps {
+    margin: 16px 0;
+  }
+  .vstep {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+    align-items: flex-start;
+  }
+  .vstep-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .vstep-content {
+    flex: 1;
+  }
+  .vstep-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .vstep-desc {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+  .vstep-example {
+    background: #f7fafc;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    border-left: 3px solid var(--accent);
+  }
+  /* Analogy box */
+  .analogy-box {
+    background: linear-gradient(135deg, #fffaf0 0%, #fffff0 100%);
+    border: 1px solid #fefcbf;
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 16px 0;
+  }
+  .analogy-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--orange);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .analogy-body {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.8;
+  }
+  /* Before/After comparison */
+  .ba-compare {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    align-items: center;
+    margin: 16px 0;
+  }
+  .ba-card {
+    padding: 16px 20px;
+    border-radius: 10px;
+    text-align: center;
+  }
+  .ba-card.before { background: #f7fafc; border: 1px solid var(--border); }
+  .ba-card.after { background: #f0fff4; border: 1px solid #c6f6d5; }
+  .ba-label {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .ba-card.before .ba-label { color: var(--text-light); }
+  .ba-card.after .ba-label { color: var(--success); }
+  .ba-metric {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin: 4px 0;
+  }
+  .ba-metric .val { font-weight: 700; font-size: 16px; }
+  .ba-arrow {
+    font-size: 24px;
+    color: var(--accent);
+  }
+  /* Prompt visual */
+  .prompt-visual {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 16px 0;
+  }
+  .pv-section {
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 14px;
+    border-left: 4px solid transparent;
+  }
+  .pv-section .pv-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .pv-section .pv-content {
+    color: var(--text-secondary);
+    line-height: 1.6;
+    font-size: 13px;
+  }
+  .pv-s1 { background: #ebf8ff; border-left-color: var(--accent); }
+  .pv-s1 .pv-label { color: var(--accent); }
+  .pv-s2 { background: #faf5ff; border-left-color: var(--purple); }
+  .pv-s2 .pv-label { color: var(--purple); }
+  .pv-s3 { background: #e6fffa; border-left-color: var(--teal); }
+  .pv-s3 .pv-label { color: var(--teal); }
+  .pv-s4 { background: #fffaf0; border-left-color: var(--orange); }
+  .pv-s4 .pv-label { color: var(--orange); }
+  .pv-s5 { background: #f0fff4; border-left-color: var(--success); }
+  .pv-s5 .pv-label { color: var(--success); }
+  /* Emotion meter */
+  .emotion-meter {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 0;
+    padding: 10px 16px;
+    background: #f7fafc;
+    border-radius: 8px;
+  }
+  .meter-bar {
+    flex: 1;
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.3s;
+  }
+  .meter-fill.high { background: var(--success); }
+  .meter-fill.mid { background: var(--warning); }
+  .meter-fill.low { background: var(--danger); }
+  .meter-val {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    min-width: 36px;
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>AI 情感陪伴 - 聊天场景技术方案</h1>
+  <p class="subtitle">对话流程 / 情绪识别 / 性格系统 / 成长引擎</p>
+  <p class="meta">2026-04-03 &nbsp;|&nbsp; 方案对齐会议 &nbsp;|&nbsp; MVP 阶段</p>
+</div>
+
+<div class="container">
+
+<!-- TOC -->
+<div class="toc">
+  <h2>目录导航</h2>
+  <div class="toc-grid">
+    <a href="#s1"><span class="toc-num">1</span>聊天场景完整流程</a>
+    <a href="#s2"><span class="toc-num">2</span>用户情绪识别与分类</a>
+    <a href="#s3"><span class="toc-num">3</span>情绪值计算算法</a>
+    <a href="#s4"><span class="toc-num">4</span>宠物性格参数体系</a>
+    <a href="#s5"><span class="toc-num">5</span>AI 成长引擎</a>
+    <a href="#s6"><span class="toc-num">6</span>情绪适配与提示词构建</a>
+    <a href="#s7"><span class="toc-num">7</span>性能目标与架构设计</a>
+  </div>
+</div>
+
+<!-- ==================== Section 1 ==================== -->
+<div class="section" id="s1">
+  <div class="section-title"><span class="section-num">1</span>聊天场景完整流程</div>
+  <p class="section-desc">从用户发送消息到收到 AI 回复的完整技术链路，采用同步+异步双链路设计</p>
+
+  <h3><span class="icon">&#9881;</span>核心设计理念：同步/异步分离</h3>
+  <p>将用户感知链路（同步）与后台处理链路（异步）完全分离，核心目标是让用户感知延迟从 10 秒降低到 3 秒以内。用户只需等待同步链路完成即可收到回复，记忆提取、AI 成长等耗时操作在后台异步执行。</p>
+
+  <div class="comparison">
+    <div class="comparison-item sync-item">
+      <h4><span class="badge blue">同步链路</span> 用户等待 &lt; 3秒</h4>
+      <div class="flow-container">
+        <div class="flow-label">用户感知链路</div>
+        <div class="flow-row">
+          <div class="flow-step sync">用户消息</div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step sync">去重检查</div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step sync">情绪判断</div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step sync">语义理解</div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step data">记忆检索</div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step data">知识检索</div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step sync">组装剧本</div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step output">AI回复</div>
+        </div>
+      </div>
+      <ul class="styled-list">
+        <li>情绪分析使用缓存或关键词快速匹配（不到 1 毫秒），不需要等 AI 思考</li>
+        <li>记忆检索和知识检索同时进行（并行处理），节省等待时间</li>
+        <li>提示词构建有字数上限保护，防止信息过长</li>
+        <li>性能目标：半数请求 1.5 秒内完成，几乎所有请求 3 秒内完成</li>
+      </ul>
+    </div>
+    <div class="comparison-item async-item">
+      <h4><span class="badge purple">异步链路</span> 后台执行</h4>
+      <div class="flow-container" style="background: linear-gradient(135deg, #f5f0ff 0%, #faf5ff 100%);">
+        <div class="flow-label">后台处理链路</div>
+        <div class="flow-row">
+          <div class="flow-step async">消息保存</div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step async">触发事件</div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step async">情绪深度分析</div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step async">记忆提取</div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step async">AI性格成长</div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step async">结果缓存</div>
+        </div>
+      </div>
+      <ul class="styled-list">
+        <li>在用户消息保存成功后自动触发（确保数据不丢失）</li>
+        <li>记忆提取和 AI 成长使用独立的"后台工作人员"处理</li>
+        <li>本次后台分析的结果，会保存下来供下次聊天直接使用</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3><span class="icon">&#128203;</span>消息处理 7 步流水线</h3>
+  <table>
+    <tr><th>步骤</th><th>操作</th><th>通俗解释</th><th>耗时</th></tr>
+    <tr><td>Step 1</td><td>参数校验 + 去重</td><td>检查消息是否太长（不超过 5000 字）、是否重复发送</td><td>&lt; 1ms</td></tr>
+    <tr><td>Step 2</td><td>查询相关信息</td><td>取出 AI 宠物的性格参数、最近 5 条聊天记录</td><td>5~15ms</td></tr>
+    <tr><td>Step 3</td><td>快速判断情绪</td><td>用上次的缓存或关键词快速判断用户当前情绪</td><td>&lt; 1ms</td></tr>
+    <tr><td>Step 4</td><td>检索记忆和知识</td><td>同时搜索相关的历史记忆和知识百科</td><td>200~500ms</td></tr>
+    <tr><td>Step 5</td><td>组装提示词 + AI 回复</td><td>把所有信息拼装成"剧本"交给 AI，AI 生成回复</td><td>800~2000ms</td></tr>
+    <tr><td>Step 6</td><td>保存聊天记录</td><td>把用户消息和 AI 回复存入数据库</td><td>5~10ms</td></tr>
+    <tr><td>Step 7</td><td>后台处理</td><td>后台自动提取记忆、更新 AI 性格（用户无感知）</td><td>后台</td></tr>
+  </table>
+
+  <div class="highlight-box success">
+    <strong>防重复机制：</strong>每条消息都有一个唯一编号（类似快递单号），即使用户网络不好点了多次发送，系统也只会处理一次，不会重复回复。
+  </div>
+</div>
+
+<!-- ==================== Section 2 ==================== -->
+<div class="section" id="s2">
+  <div class="section-title"><span class="section-num">2</span>用户情绪识别与分类</div>
+  <p class="section-desc">系统定义了 9 种情绪类型，分为开心系、难过系和中性组，支撑情绪分析与性格调整</p>
+
+  <h3><span class="icon">&#127912;</span>9 种情绪类型</h3>
+  <table>
+    <tr><th>情绪类型</th><th>分组</th><th>场景举例</th></tr>
+    <tr>
+      <td><span class="emotion-tag happy">开心</span></td>
+      <td><span class="badge green">积极</span></td>
+      <td>"今天工作顺利，心情不错"</td>
+    </tr>
+    <tr>
+      <td><span class="emotion-tag excited">兴奋</span></td>
+      <td><span class="badge green">积极</span></td>
+      <td>"太棒了！我通过了面试！"</td>
+    </tr>
+    <tr>
+      <td><span class="emotion-tag grateful">感恩</span></td>
+      <td><span class="badge green">积极</span></td>
+      <td>"谢谢你一直陪着我聊天"</td>
+    </tr>
+    <tr>
+      <td><span class="emotion-tag sad">难过</span></td>
+      <td><span class="badge blue">消极</span></td>
+      <td>"最近压力好大，有点沮丧"</td>
+    </tr>
+    <tr>
+      <td><span class="emotion-tag lonely">孤独</span></td>
+      <td><span class="badge blue">消极</span></td>
+      <td>"身边没有能说话的人"</td>
+    </tr>
+    <tr>
+      <td><span class="emotion-tag anxious">焦虑</span></td>
+      <td><span class="badge blue">消极</span></td>
+      <td>"明天考试好紧张"</td>
+    </tr>
+    <tr>
+      <td><span class="emotion-tag angry">生气</span></td>
+      <td><span class="badge red">独立</span></td>
+      <td>"气死我了，被同事甩锅了"</td>
+    </tr>
+    <tr>
+      <td><span class="emotion-tag confused">困惑</span></td>
+      <td><span class="badge orange">独立</span></td>
+      <td>"我不知道该怎么选择"</td>
+    </tr>
+    <tr>
+      <td><span class="emotion-tag neutral">平静</span></td>
+      <td><span class="badge" style="background:#e2e8f0;color:#4a5568;">中性</span></td>
+      <td>"今天天气不错"（无明显情绪）</td>
+    </tr>
+  </table>
+
+  <h3><span class="icon">&#128200;</span>情绪分析结果长什么样？</h3>
+  <p>每次分析完成后，系统会产出 4 个关键信息：</p>
+  <table>
+    <tr><th>字段</th><th>含义</th><th>示例</th></tr>
+    <tr><td><strong>情绪类型</strong></td><td>判断出用户当前属于哪种情绪</td><td>开心、难过、焦虑、孤独...</td></tr>
+    <tr><td><strong>情绪分数</strong></td><td>情绪有多强烈，满分 100 分</td><td>85 分 = 非常开心</td></tr>
+    <tr><td><strong>置信度</strong></td><td>"我有多大把握"判断正确</td><td>92 分 = 很有把握</td></tr>
+    <tr><td><strong>分析原因</strong></td><td>一句话解释为什么这么判断</td><td>"用户表达了喜悦和满足"</td></tr>
+  </table>
+
+  <h3><span class="icon">&#128736;</span>三种情绪分析策略</h3>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon blue">&#128269;</div>
+        <div class="card-title">方式一：关键词快速扫描</div>
+      </div>
+      <div class="card-body">
+        <p><strong>速度：</strong>极快（不到 1 毫秒）</p>
+        <p><strong>用途：</strong>用户等回复时使用（主链路）</p>
+        <p><strong>原理：</strong>准备 3 组常见情绪词（开心词、难过词、生气词，每组约 10 个），扫描用户消息中出现了哪些</p>
+        <p><strong>准确度：</strong>一般（能识别明显的情绪词，但理解不了反讽和暗示）</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon purple">&#129504;</div>
+        <div class="card-title">方式二：AI 深度理解</div>
+      </div>
+      <div class="card-body">
+        <p><strong>速度：</strong>较慢（约 1~2 秒）</p>
+        <p><strong>用途：</strong>后台处理，不阻塞用户</p>
+        <p><strong>原理：</strong>把最近几条聊天记录一起交给 AI，让 AI 综合上下文判断情绪</p>
+        <p><strong>准确度：</strong>高（能理解语气、反讽、暗示等复杂情绪表达）</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon green">&#127919;</div>
+        <div class="card-title">默认策略：AI 优先 + 兜底</div>
+      </div>
+      <div class="card-body">
+        <p><strong>速度：</strong>看情况</p>
+        <p><strong>用途：</strong>后台处理</p>
+        <p><strong>原理：</strong>先让 AI 判断，如果 AI 也不太确定（把握度低于 30%），就自动退回到关键词扫描</p>
+        <p><strong>优势：</strong>既有 AI 的高准确度，又有关键词扫描的稳定性保障</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="highlight-box">
+    <strong>两阶段策略：</strong>用户发消息时，先用上一次 AI 分析的缓存结果（没有缓存就用关键词快速判断），保证用户秒级收到回复。后台再用 AI 做更精准的分析，结果保存下来给下次聊天用。就像先用体温计快速看一眼，等患者走了再让医生仔细诊断，诊断结果留给下次复诊用。
+  </div>
+</div>
+
+<!-- ==================== Section 3 ==================== -->
+<div class="section" id="s3">
+  <div class="section-title"><span class="section-num">3</span>情绪值计算算法</div>
+  <p class="section-desc">详解关键词分析器和 LLM 分析器的具体计算逻辑</p>
+
+  <h3><span class="icon">&#128269;</span>方式一：关键词快速分析（秒级）</h3>
+  <p>就像<strong>初筛</strong>——系统准备了一个"情绪词典"，快速扫描用户消息里有没有敏感词，立刻给出一个初步判断。</p>
+
+  <div class="scenario-box">
+    <div class="scenario-label">以实际消息为例</div>
+    <div class="scenario-chat">
+      <div class="scenario-msg user">
+        <div class="label">用户说</div>
+       "今天升职了！太开心了！哈哈，一定要庆祝一下！"
+      </div>
+    </div>
+  </div>
+
+  <div class="visual-steps">
+    <div class="vstep">
+      <div class="vstep-num">1</div>
+      <div class="vstep-content">
+        <div class="vstep-title">扫描关键词</div>
+        <div class="vstep-desc">系统用 3 组词典来扫描消息（每组约 10 个常见情绪词）：</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+          <span class="badge green">开心词组：开心、高兴、快乐、幸福、太好了、哈哈...</span>
+          <span class="badge blue">难过词组：难过、伤心、沮丧、失落、痛苦、郁闷...</span>
+          <span class="badge red">生气词组：生气、愤怒、烦、气死、受不了...</span>
+        </div>
+      </div>
+    </div>
+    <div class="vstep">
+      <div class="vstep-num">2</div>
+      <div class="vstep-content">
+        <div class="vstep-title">统计命中数量</div>
+        <div class="vstep-desc">
+          扫描结果：<strong>开心词组命中 3 个</strong>（"开心"、"太好了"、"哈哈"），难过词组和生气词组命中 0 个。
+        </div>
+      </div>
+    </div>
+    <div class="vstep">
+      <div class="vstep-num">3</div>
+      <div class="vstep-content">
+        <div class="vstep-title">得出结论</div>
+        <div class="vstep-desc">开心词命中最多，所以判断用户是 <span class="emotion-tag happy">开心</span>。</div>
+        <div class="vstep-example">
+          情绪分数 = 50 分（基础分）+ 3 × 15 分（每个关键词加分）= <strong>95 分</strong>（满分 100，超出按 100 算）<br>
+          把握程度 = <strong>60 分</strong>（关键词分析相对粗略，所以把握度不算高）
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="highlight-box">
+    <strong>如果消息里一个情绪词都没扫到呢？</strong>系统会判定为"平静"（分数 30 分），比如用户说"今天天气不错"，没有明显的情绪倾向。
+  </div>
+
+  <h3><span class="icon">&#129504;</span>方式二：AI 深度分析（更精准）</h3>
+  <p>就像<strong>专家面谈</strong>——不仅看这句话本身，还会结合之前的聊天上下文，由 AI 模型来做更细腻的判断。</p>
+
+  <div class="visual-steps">
+    <div class="vstep">
+      <div class="vstep-num">1</div>
+      <div class="vstep-content">
+        <div class="vstep-title">收集上下文</div>
+        <div class="vstep-desc">不只是看用户当前这一句话，还会把<strong>最近 5 条聊天记录</strong>一起交给 AI，这样能理解语气和语境。比如用户说"还行吧"，结合上下文可能是在掩饰失落。</div>
+      </div>
+    </div>
+    <div class="vstep">
+      <div class="vstep-num">2</div>
+      <div class="vstep-content">
+        <div class="vstep-title">交给 AI 判断</div>
+        <div class="vstep-desc">系统会告诉 AI："你是一个情绪分析专家，请根据对话内容，判断用户当前的情绪类型、强度、以及判断依据。"</div>
+      </div>
+    </div>
+    <div class="vstep">
+      <div class="vstep-num">3</div>
+      <div class="vstep-content">
+        <div class="vstep-title">得到精细结果</div>
+        <div class="vstep-desc">AI 返回的结果比分词精准得多，它能理解<strong>反讽、暗示、语气变化</strong>等关键词扫描捕捉不到的细节。</div>
+        <div class="vstep-example">
+          <strong>用户说：</strong>"没事，我挺好的，就是最近一个人待着有点不习惯。"<br>
+          <strong>关键词分析：</strong>判断为"平静"（没命中任何情绪词）<br>
+          <strong>AI 深度分析：</strong>判断为 <span class="emotion-tag lonely">孤独</span>（分数 82，置信度 88）——"用户嘴上说没事，但结合'一个人待着'和'不习惯'的语境，识别出潜藏的孤独感"
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="analogy-box">
+    <div class="analogy-title">&#127793; 打个比方</div>
+    <div class="analogy-body">
+      关键词分析就像<strong>看体温计</strong>——快速、直接，但只能判断"有没有发烧"；<br>
+      AI 深度分析就像<strong>医生问诊</strong>——会问病史、看脸色、综合考虑，判断更精准，但需要更多时间。<br><br>
+      所以我们的策略是：先用体温计快速给用户一个回复，后台再让医生做详细分析，结果留给下次使用。
+    </div>
+  </div>
+
+  <h3><span class="icon">&#128202;</span>情绪分析结果示例</h3>
+  <table>
+    <tr><th>用户消息</th><th>情绪类型</th><th>情绪分数</th><th>分析原因</th></tr>
+    <tr><td>"今天升职了！太开心了！"</td><td><span class="emotion-tag excited">excited</span></td><td>0.92</td><td>用户表达了强烈的喜悦和兴奋情绪</td></tr>
+    <tr><td>"最近工作压力好大，睡不好觉"</td><td><span class="emotion-tag anxious">anxious</span></td><td>0.78</td><td>用户表达了焦虑和压力感</td></tr>
+    <tr><td>"今天天气不错"</td><td><span class="emotion-tag neutral">neutral</span></td><td>0.3</td><td>无明显情绪倾向</td></tr>
+    <tr><td>"没人理解我，好孤独"</td><td><span class="emotion-tag lonely">lonely</span></td><td>0.85</td><td>用户表达了孤独和不被理解的情感</td></tr>
+  </table>
+</div>
+
+<!-- ==================== Section 4 ==================== -->
+<div class="section" id="s4">
+  <div class="section-title"><span class="section-num">4</span>宠物性格参数体系</div>
+  <p class="section-desc">基于中国周易八字和五行的 AI 性格初始化与三维性格模型</p>
+
+  <h3><span class="icon">&#9784;</span>八字计算</h3>
+  <p>根据用户为 AI 宠物设定的<strong>激活时间</strong>（birthDatetime），计算四柱八字（年柱、月柱、日柱、时柱），每柱由一个天干和一个地支组成。</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon orange">&#9784;&#65039;</div>
+        <div class="card-title">天干（10个）</div>
+      </div>
+      <div class="card-body" style="display:flex;flex-wrap:wrap;gap:6px;">
+        <span class="badge" style="background:#f0fff4;color:#38a169;">甲(木)</span>
+        <span class="badge" style="background:#f0fff4;color:#38a169;">乙(木)</span>
+        <span class="badge" style="background:#fff5f5;color:#e53e3e;">丙(火)</span>
+        <span class="badge" style="background:#fff5f5;color:#e53e3e;">丁(火)</span>
+        <span class="badge" style="background:#faf5ff;color:#805ad5;">戊(土)</span>
+        <span class="badge" style="background:#faf5ff;color:#805ad5;">己(土)</span>
+        <span class="badge" style="background:#fffff0;color:#d69e2e;">庚(金)</span>
+        <span class="badge" style="background:#fffff0;color:#d69e2e;">辛(金)</span>
+        <span class="badge" style="background:#ebf8ff;color:#3182ce;">壬(水)</span>
+        <span class="badge" style="background:#ebf8ff;color:#3182ce;">癸(水)</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon teal">&#128336;</div>
+        <div class="card-title">地支（12个）</div>
+      </div>
+      <div class="card-body" style="display:flex;flex-wrap:wrap;gap:6px;">
+        <span class="badge" style="background:#ebf8ff;color:#3182ce;">子(水)</span>
+        <span class="badge" style="background:#faf5ff;color:#805ad5;">丑(土)</span>
+        <span class="badge" style="background:#f0fff4;color:#38a169;">寅(木)</span>
+        <span class="badge" style="background:#f0fff4;color:#38a169;">卯(木)</span>
+        <span class="badge" style="background:#faf5ff;color:#805ad5;">辰(土)</span>
+        <span class="badge" style="background:#fff5f5;color:#e53e3e;">巳(火)</span>
+        <span class="badge" style="background:#fff5f5;color:#e53e3e;">午(火)</span>
+        <span class="badge" style="background:#faf5ff;color:#805ad5;">未(土)</span>
+        <span class="badge" style="background:#fffff0;color:#d69e2e;">申(金)</span>
+        <span class="badge" style="background:#fffff0;color:#d69e2e;">酉(金)</span>
+        <span class="badge" style="background:#faf5ff;color:#805ad5;">戌(土)</span>
+        <span class="badge" style="background:#ebf8ff;color:#3182ce;">亥(水)</span>
+      </div>
+    </div>
+  </div>
+
+  <h3><span class="icon">&#127758;</span>五行属性分布与性格映射</h3>
+  <p>遍历四柱八字中的天干和地支，统计五行出现频次（天干权重 +2，地支权重 +1），取权重最高的作为<strong>主五行元素</strong>。</p>
+
+  <div class="wuxi-grid">
+    <div class="wuxi-card metal">
+      <div class="element-char">金</div>
+      <div class="element-name">Metal &middot; 义</div>
+      <div class="element-trait">坚毅果断<br>理性正直</div>
+    </div>
+    <div class="wuxi-card wood">
+      <div class="element-char">木</div>
+      <div class="element-name">Wood &middot; 仁</div>
+      <div class="element-trait">温和善良<br>富有同理心</div>
+    </div>
+    <div class="wuxi-card water">
+      <div class="element-char">水</div>
+      <div class="element-name">Water &middot; 智</div>
+      <div class="element-trait">聪明灵活<br>善于思考</div>
+    </div>
+    <div class="wuxi-card fire">
+      <div class="element-char">火</div>
+      <div class="element-name">Fire &middot; 礼</div>
+      <div class="element-trait">热情开朗<br>善于表达</div>
+    </div>
+    <div class="wuxi-card earth">
+      <div class="element-char">土</div>
+      <div class="element-name">Earth &middot; 信</div>
+      <div class="element-trait">稳重踏实<br>值得信赖</div>
+    </div>
+  </div>
+
+  <h3><span class="icon">&#128209;</span>三维性格模型</h3>
+  <p>每个 AI 宠物的性格由三个维度定义，每个维度范围 [0, 1]，由主五行决定初始值：</p>
+
+  <table>
+    <tr><th>维度</th><th>含义</th><th>影响</th></tr>
+    <tr>
+      <td><strong>rationality</strong>（理性度）</td>
+      <td>AI 回复的逻辑性和理性程度</td>
+      <td>高理性：回复更有条理、注重分析；低理性：回复更感性、直觉驱动</td>
+    </tr>
+    <tr>
+      <td><strong>empathy</strong>（共情度）</td>
+      <td>AI 回复的情感共鸣能力</td>
+      <td>高共情：更善于理解用户感受、提供情感支持；低共情：更客观冷静</td>
+    </tr>
+    <tr>
+      <td><strong>humor</strong>（幽默度）</td>
+      <td>AI 回复的轻松有趣程度</td>
+      <td>高幽默：回复更活泼有趣；低幽默：回复更严肃认真</td>
+    </tr>
+  </table>
+
+  <h4>主五行 &rarr; 性格初始值对照表</h4>
+  <table>
+    <tr><th>主五行</th><th>含义</th><th>理性度</th><th>共情度</th><th>幽默度</th><th>性格描述</th></tr>
+    <tr><td>&#128171; 金 Metal</td><td>义 - 坚毅果断</td><td>0.80</td><td>0.50</td><td>0.40</td><td>理性果断，正直坚定，不善幽默</td></tr>
+    <tr><td>&#127794; 木 Wood</td><td>仁 - 温和善良</td><td>0.60</td><td>0.90</td><td>0.50</td><td>高度共情，温和体贴，善解人意</td></tr>
+    <tr><td>&#128167; 水 Water</td><td>智 - 聪明灵活</td><td>0.70</td><td>0.60</td><td>0.70</td><td>理性与幽默并重，灵活聪慧</td></tr>
+    <tr><td>&#128293; 火 Fire</td><td>礼 - 热情开朗</td><td>0.50</td><td>0.70</td><td>0.90</td><td>热情活泼，善于表达，幽默风趣</td></tr>
+    <tr><td>&#127758; 土 Earth</td><td>信 - 稳重踏实</td><td>0.70</td><td>0.70</td><td>0.50</td><td>平衡稳重，值得信赖</td></tr>
+    <tr><td>默认 Default</td><td>平衡</td><td>0.60</td><td>0.60</td><td>0.60</td><td>各维度均衡</td></tr>
+  </table>
+
+  <div class="highlight-box">
+    <strong>性格创建流程：</strong>用户指定激活时间 &rarr; EightCharCalculator 计算八字 &rarr; 统计五行权重确定主五行 &rarr; PersonalityInitService 根据主五行初始化三维性格参数 &rarr; 持久化到数据库。
+  </div>
+</div>
+
+<!-- ==================== Section 5 ==================== -->
+<div class="section" id="s5">
+  <div class="section-title"><span class="section-num">5</span>AI 成长引擎</div>
+  <p class="section-desc">每次对话后 AI 性格自动微调，实现"越聊越懂你"的智能成长</p>
+
+  <h3><span class="icon">&#128200;</span>成长阶段划分</h3>
+  <div class="stage-bar">
+    <div class="stage-segment s1">萌芽期 Lv.1~4</div>
+    <div class="stage-segment s2">成长期 Lv.5~9</div>
+    <div class="stage-segment s3">成熟期 Lv.10~19</div>
+    <div class="stage-segment s4">智者期 Lv.20+</div>
+  </div>
+  <div class="stage-legend">
+    <span><span class="dot" style="background:#90cdf4;"></span> 萌芽期：AI 初步适应对话风格</span>
+    <span><span class="dot" style="background:#68d391;"></span> 成长期：性格开始明显变化</span>
+    <span><span class="dot" style="background:#f6ad55;"></span> 成熟期：性格趋于稳定</span>
+    <span><span class="dot" style="background:#fc8181;"></span> 智者期：深度个性化</span>
+  </div>
+
+  <h3><span class="icon">&#128290;</span>AI 怎么"长大"？——核心成长逻辑</h3>
+
+  <div class="analogy-box">
+    <div class="analogy-title">&#127793; 打个比方：交朋友的过程</div>
+    <div class="analogy-body">
+      想象你在交一个新朋友。每次聊天后，你都会不自觉地调整和 TA 相处的方式：<br>
+      如果朋友经常诉苦，你会变得更体贴、少讲大道理；<br>
+      如果朋友喜欢开玩笑，你也会变得更幽默。<br><br>
+      AI 的成长引擎就是在模拟这个过程——<strong>每次对话后，根据用户的情绪，微调自己的性格参数</strong>，让下一次的回复更贴心。
+    </div>
+  </div>
+
+  <p>具体来说，AI 性格的调整量取决于 <strong>4 个因素</strong>：</p>
+  <table>
+    <tr><th>因素</th><th>通俗理解</th><th>影响</th></tr>
+    <tr>
+      <td><strong>情绪类型的影响方向</strong></td>
+      <td>用户是什么情绪？这种情绪会让 AI 哪个性格维度变化？</td>
+      <td>见下方"情绪-性格影响矩阵"</td>
+    </tr>
+    <tr>
+      <td><strong>情绪强烈程度</strong></td>
+      <td>用户情绪有多强烈？情绪越强烈，AI 的调整越大</td>
+      <td>0 ~ 100 分</td>
+    </tr>
+    <tr>
+      <td><strong>判断把握程度</strong></td>
+      <td>系统对"用户情绪判断"有多大把握？把握越大，调整越大</td>
+      <td>0 ~ 100 分</td>
+    </tr>
+    <tr>
+      <td><strong>微调幅度</strong></td>
+      <td>一个很小的随机数（1~2%），保证每次变化都很微小</td>
+      <td>1% ~ 2%</td>
+    </tr>
+  </table>
+
+  <div class="highlight-box success">
+    <strong>核心原则：微调，不剧变。</strong>不管用户情绪多强烈，AI 每次性格变化都不会超过 2%。就像一个人的性格不会因为一次聊天就完全改变一样，AI 的变化也是渐进的。
+  </div>
+
+  <h3><span class="icon">&#128202;</span>情绪-性格影响矩阵</h3>
+  <p>不同类型的用户情绪对 AI 三维性格参数产生不同方向和强度的影响：</p>
+  <table>
+    <tr>
+      <th>用户情绪</th>
+      <th>理性度影响</th>
+      <th>共情度影响</th>
+      <th>幽默度影响</th>
+      <th>设计理由</th>
+    </tr>
+    <tr>
+      <td><span class="emotion-tag sad">难过</span></td>
+      <td style="color:var(--danger);">-0.3</td>
+      <td style="color:var(--success);">+1.0</td>
+      <td style="color:var(--danger);">-0.2</td>
+      <td>用户需要情感支持，少讲道理</td>
+    </tr>
+    <tr>
+      <td><span class="emotion-tag lonely">孤独</span></td>
+      <td style="color:var(--danger);">-0.1</td>
+      <td style="color:var(--success);">+0.8</td>
+      <td style="color:var(--success);">+0.3</td>
+      <td>需要温暖陪伴，适当轻松缓解</td>
+    </tr>
+    <tr>
+      <td><span class="emotion-tag anxious">焦虑</span></td>
+      <td style="color:var(--success);">+0.2</td>
+      <td style="color:var(--success);">+0.9</td>
+      <td style="color:var(--danger);">-0.1</td>
+      <td>需要冷静分析 + 情感安抚</td>
+    </tr>
+    <tr>
+      <td><span class="emotion-tag angry">生气</span></td>
+      <td style="color:var(--success);">+0.3</td>
+      <td style="color:var(--success);">+0.5</td>
+      <td style="color:var(--danger);">-0.3</td>
+      <td>AI 保持冷静理性，不讲笑话</td>
+    </tr>
+    <tr>
+      <td><span class="emotion-tag happy">开心</span></td>
+      <td style="color:var(--danger);">-0.1</td>
+      <td style="color:var(--success);">+0.3</td>
+      <td style="color:var(--success);">+0.8</td>
+      <td>分享喜悦，轻松愉快</td>
+    </tr>
+    <tr>
+      <td><span class="emotion-tag excited">兴奋</span></td>
+      <td style="color:var(--danger);">-0.2</td>
+      <td style="color:var(--success);">+0.4</td>
+      <td style="color:var(--success);">+0.9</td>
+      <td>高能量互动，活泼有趣</td>
+    </tr>
+    <tr>
+      <td><span class="emotion-tag grateful">感恩</span></td>
+      <td style="color:var(--danger);">-0.1</td>
+      <td style="color:var(--success);">+0.6</td>
+      <td style="color:var(--success);">+0.4</td>
+      <td>温暖互动，增强信任</td>
+    </tr>
+    <tr>
+      <td><span class="emotion-tag confused">困惑</span></td>
+      <td style="color:var(--success);">+0.8</td>
+      <td style="color:var(--success);">+0.5</td>
+      <td style="color:var(--danger);">-0.2</td>
+      <td>需要清晰解释 + 耐心引导</td>
+    </tr>
+    <tr>
+      <td><span class="emotion-tag neutral">平静</span></td>
+      <td style="color:var(--success);">+0.1</td>
+      <td style="color:var(--success);">+0.1</td>
+      <td style="color:var(--success);">+0.1</td>
+      <td>平衡微调，保持稳定</td>
+    </tr>
+  </table>
+
+  <h3><span class="icon">&#128736;</span>来看一个完整的成长例子</h3>
+
+  <div class="scenario-box">
+    <div class="scenario-label">对话场景</div>
+    <div class="scenario-chat">
+      <div class="scenario-msg user">
+        <div class="label">用户说</div>
+        "最近工作压力好大，领导天天催进度，感觉自己快撑不住了..."
+      </div>
+      <div class="scenario-msg ai">
+        <div class="label">AI 回复前</div>
+        （AI 性格：理性 70% | 共情 60% | 幽默 50%，偏理性的回复风格）
+      </div>
+    </div>
+  </div>
+
+  <div class="visual-steps">
+    <div class="vstep">
+      <div class="vstep-num">1</div>
+      <div class="vstep-content">
+        <div class="vstep-title">判断用户情绪</div>
+        <div class="vstep-desc">
+          系统分析后判断用户当前是 <span class="emotion-tag anxious">焦虑</span> 状态，情绪强度 <strong>80 分</strong>，判断把握 <strong>90 分</strong>。
+        </div>
+        <div class="emotion-meter">
+          <span style="font-size:13px;color:var(--text-secondary);min-width:60px;">焦虑强度</span>
+          <div class="meter-bar"><div class="meter-fill high" style="width:80%;"></div></div>
+          <span class="meter-val">80分</span>
+        </div>
+      </div>
+    </div>
+    <div class="vstep">
+      <div class="vstep-num">2</div>
+      <div class="vstep-content">
+        <div class="vstep-title">查"情绪-性格影响矩阵"</div>
+        <div class="vstep-desc">查表得知：当用户焦虑时，AI 应该<strong>理性微升</strong>（帮用户冷静分析）、<strong>共情大升</strong>（给予情感安抚）、<strong>幽默微降</strong>（这时候不适合开玩笑）。</div>
+      </div>
+    </div>
+    <div class="vstep">
+      <div class="vstep-num">3</div>
+      <div class="vstep-content">
+        <div class="vstep-title">计算性格变化量</div>
+        <div class="vstep-desc">综合 4 个因素，计算每个维度的调整量。因为微调幅度只有 1~2%，所以每次变化都非常小：</div>
+        <div class="vstep-example">
+          理性度：+0.3%（微升，帮用户冷静分析问题）<br>
+          共情度：+1.1%（提升最大，给予更多情感安抚）<br>
+          幽默度：-0.2%（微降，此时不适合讲笑话）
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ba-compare">
+    <div class="ba-card before">
+      <div class="ba-label">本次对话前</div>
+      <div class="ba-metric">理性度 <span class="val">70%</span></div>
+      <div class="ba-metric">共情度 <span class="val">60%</span></div>
+      <div class="ba-metric">幽默度 <span class="val">50%</span></div>
+    </div>
+    <div class="ba-arrow">&#10142;</div>
+    <div class="ba-card after">
+      <div class="ba-label">本次对话后</div>
+      <div class="ba-metric">理性度 <span class="val" style="color:var(--success);">70.3%</span> <span style="font-size:11px;color:var(--success);">+0.3%</span></div>
+      <div class="ba-metric">共情度 <span class="val" style="color:var(--success);">61.1%</span> <span style="font-size:11px;color:var(--success);">+1.1%</span></div>
+      <div class="ba-metric">幽默度 <span class="val" style="color:var(--danger);">49.8%</span> <span style="font-size:11px;color:var(--danger);">-0.2%</span></div>
+    </div>
+  </div>
+
+  <div class="highlight-box success">
+    <strong>积累效应：</strong>单次变化很小（不到 2%），但如果用户<strong>经常</strong>表达焦虑和压力，AI 的共情度会在几十次对话后明显提升——从 60% 逐渐涨到 70% 甚至更高。这就是"越聊越懂你"的原理。同时所有参数都有上下限（0%~100%），不会无限增长。
+  </div>
+
+  <div class="highlight-box success">
+    <strong>安全保障：</strong>所有性格参数都有 0%~100% 的硬性上下限（数据库层面也会强制约束），不会出现"共情度变成 150%"这种异常。即使极端情况下，AI 也不会突然性情大变。
+  </div>
+</div>
+
+<!-- ==================== Section 6 ==================== -->
+<div class="section" id="s6">
+  <div class="section-title"><span class="section-num">6</span>情绪适配与提示词构建</div>
+  <p class="section-desc">根据用户实时情绪动态调整 AI 的回复风格，让 AI "读懂"用户心情</p>
+
+  <h3><span class="icon">&#127911;</span>情绪适配策略</h3>
+  <p>情绪适配器根据用户当前情绪，实时微调 AI 的三维性格参数，生成<strong>临时调整值</strong>（不持久化），注入到本次对话的系统提示词中。</p>
+
+  <table>
+    <tr><th>用户情绪</th><th>AI 的调整方向</th><th>背后的设计理念</th></tr>
+    <tr>
+      <td><span class="badge blue">难过系</span>（难过/孤独/焦虑）</td>
+      <td>理性降低，<strong>共情大幅提升</strong>，幽默降低</td>
+      <td>用户需要被理解和陪伴，这时候少讲道理、多给温暖</td>
+    </tr>
+    <tr>
+      <td><span class="badge green">开心系</span>（开心/兴奋/感恩）</td>
+      <td>理性微降，共情提升，<strong>幽默提升</strong></td>
+      <td>和用户一起开心，回复更活泼有趣</td>
+    </tr>
+    <tr>
+      <td><span class="badge red">生气</span></td>
+      <td><strong>理性提升</strong>，共情微升，<strong>幽默大幅降低</strong></td>
+      <td>AI 保持冷静，帮用户理性分析问题，这时候绝对不能开玩笑</td>
+    </tr>
+    <tr>
+      <td><span class="badge orange">困惑</span></td>
+      <td><strong>理性提升</strong>，共情微升，幽默不变</td>
+      <td>用户需要清晰的解答和耐心的引导</td>
+    </tr>
+    <tr>
+      <td><span class="badge" style="background:#e2e8f0;color:#4a5568;">平静</span></td>
+      <td>三个维度微调（几乎不变）</td>
+      <td>正常对话，保持 AI 本来的性格</td>
+    </tr>
+  </table>
+
+  <h3><span class="icon">&#128221;</span>系统提示词构建流程</h3>
+  <div class="flow-container">
+    <div class="flow-label">提示词动态组装（Token 预算保护）</div>
+    <div class="flow-row" style="flex-wrap:wrap;gap:6px;">
+      <div class="flow-step sync" style="min-width:120px;">系统提示词<br>(角色定位)</div>
+      <span class="flow-arrow">+</span>
+      <div class="flow-step sync" style="min-width:120px;">AI性格<br>(情绪适配后)</div>
+      <span class="flow-arrow">+</span>
+      <div class="flow-step data" style="min-width:120px;">八字特质<br>(五行属性)</div>
+      <span class="flow-arrow">+</span>
+      <div class="flow-step data" style="min-width:120px;">记忆上下文<br>(Top 5)</div>
+      <span class="flow-arrow">+</span>
+      <div class="flow-step data" style="min-width:120px;">知识上下文<br>(Top 3)</div>
+      <span class="flow-arrow">+</span>
+      <div class="flow-step async" style="min-width:120px;">对话历史<br>(最近 5 条)</div>
+      <span class="flow-arrow">+</span>
+      <div class="flow-step output" style="min-width:120px;">用户消息</div>
+    </div>
+  </div>
+
+  <h4>AI 收到的"完整指令"长什么样？</h4>
+  <p>每次回复前，系统会拼装一份给 AI 的"完整指令"，就像给演员一份详细的剧本，告诉 TA 这场戏该怎么演：</p>
+
+  <div class="prompt-visual">
+    <div class="pv-section pv-s1">
+      <div class="pv-label">第一部分：角色定位</div>
+      <div class="pv-content">你是「小星」，一个温暖的 AI 伙伴。你的核心特质是善解人意、聪明有趣。你要像一个很懂用户的老朋友一样聊天。</div>
+    </div>
+    <div class="pv-section pv-s2">
+      <div class="pv-label">第二部分：AI 的性格档案</div>
+      <div class="pv-content">
+        主五行：水（水主智，性格聪明灵活）<br>
+        性格参数：理性 70% | 共情 61%（情绪适配后提升）| 幽默 50%<br>
+        成长阶段：Lv.4 成长期 | 八字：甲子 乙丑 丙寅 丁卯
+      </div>
+    </div>
+    <div class="pv-section pv-s3">
+      <div class="pv-label">第三部分：关于这个用户，AI 知道什么</div>
+      <div class="pv-content">
+        <strong>记忆：</strong>用户上周提到刚换了新工作、用户喜欢在周末去公园散步<br>
+        <strong>知识：</strong>情感心理学中关于"如何倾听"的技巧
+      </div>
+    </div>
+    <div class="pv-section pv-s4">
+      <div class="pv-label">第四部分：最近的聊天记录</div>
+      <div class="pv-content">[用户] 最近工作压力好大 &rarr; [AI] 我理解你的感受，新工作适应期确实不容易...</div>
+    </div>
+    <div class="pv-section pv-s5">
+      <div class="pv-label">第五部分：用户当前的情绪状态</div>
+      <div class="pv-content">
+        用户当前情绪：焦虑（80 分）<br>
+        <strong>回复建议：</strong>共情度已临时提升，请更注重情感安抚，少讲大道理
+      </div>
+    </div>
+  </div>
+
+  <div class="highlight-box">
+    <strong>通俗理解：</strong>就像给一个演员准备剧本——不仅告诉 TA "你是谁"，还告诉 TA "对手演员最近心情不太好，你要更温柔一些"。这样 AI 的每次回复都是"量身定制"的。
+  </div>
+
+  <div class="highlight-box warning">
+    <strong>字数上限保护：</strong>AI 模型每次能处理的文字量有限（类似手机短信的字数限制）。如果拼装出来的"剧本"太长了，系统会按优先级删减——<strong>知识百科和旧记忆先删</strong>，角色设定和最近的聊天记录最后删，确保最核心的信息不丢失。
+  </div>
+</div>
+
+<!-- ==================== Section 7 ==================== -->
+<div class="section" id="s7">
+  <div class="section-title"><span class="section-num">7</span>性能目标与架构设计</div>
+  <p class="section-desc">系统架构总览与关键技术指标</p>
+
+  <h3><span class="icon">&#9889;</span>性能目标：让用户等得尽可能短</h3>
+  <div class="card-grid">
+    <div class="card" style="text-align:center;">
+      <div style="font-size:14px;color:var(--text-light);margin-bottom:4px;">半数请求</div>
+      <div style="font-size:36px;font-weight:800;color:var(--accent);">&lt; 1.5 秒</div>
+      <div style="font-size:13px;color:var(--text-light);margin-top:4px;">大多数时候的体验</div>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div style="font-size:14px;color:var(--text-light);margin-bottom:4px;">绝大多数请求</div>
+      <div style="font-size:36px;font-weight:800;color:var(--warning);">&lt; 2.5 秒</div>
+      <div style="font-size:13px;color:var(--text-light);margin-top:4px;">偶尔慢一点的体验</div>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div style="font-size:14px;color:var(--text-light);margin-bottom:4px;">几乎全部请求</div>
+      <div style="font-size:36px;font-weight:800;color:var(--danger);">&lt; 3 秒</div>
+      <div style="font-size:13px;color:var(--text-light);margin-top:4px;">最坏情况的体验</div>
+    </div>
+  </div>
+
+  <h3><span class="icon">&#127959;</span>系统架构：分层设计</h3>
+  <div class="flow-container">
+    <div class="flow-label">系统分层架构（上层调用下层，各层各司其职）</div>
+    <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
+      <div class="flow-step sync" style="width:80%;max-width:500px;">平台接口层（小程序、Web 网页）</div>
+      <span class="flow-arrow" style="transform:rotate(90deg);">&rarr;</span>
+      <div class="flow-step async" style="width:80%;max-width:500px;">对话核心层（消息处理、情绪分析、剧本组装）</div>
+      <span class="flow-arrow" style="transform:rotate(90deg);">&rarr;</span>
+      <div style="display:flex;gap:8px;width:80%;max-width:500px;justify-content:center;">
+        <div class="flow-step data" style="flex:1;">记忆模块</div>
+        <div class="flow-step data" style="flex:1;">AI 模块</div>
+        <div class="flow-step data" style="flex:1;">知识模块</div>
+      </div>
+      <span class="flow-arrow" style="transform:rotate(90deg);">&rarr;</span>
+      <div class="flow-step output" style="width:80%;max-width:500px;">基础服务层（用户管理、登录认证）</div>
+    </div>
+  </div>
+
+  <div class="highlight-box">
+    <strong>模块解耦：</strong>各模块之间通过"事件通知"来协作，而不是直接调用。比如对话模块不会直接命令 AI 模块去成长，而是发一个"对话完成"的通知，AI 模块收到通知后自行处理。这样每个模块可以独立修改和升级，互不影响。
+  </div>
+
+  <h3><span class="icon">&#128640;</span>多 AI 模型协作</h3>
+  <table>
+    <tr><th>模型</th><th>角色</th><th>说明</th></tr>
+    <tr><td>通义千问 qwen-turbo</td><td><span class="badge green">主力</span></td><td>负责主要的聊天回复（日常对话的主力模型）</td></tr>
+    <tr><td>智谱 glm-4-air</td><td><span class="badge blue">辅助</span></td><td>负责后台的语义理解、记忆向量化等辅助任务</td></tr>
+    <tr><td>智谱 glm-4-flash</td><td><span class="badge purple">快速</span></td><td>负责后台的情绪深度分析（速度快、成本低）</td></tr>
+    <tr><td>Kimi moonshot</td><td><span class="badge orange">备选</span></td><td>主力模型故障时的备用方案</td></tr>
+  </table>
+
+  <div class="highlight-box success">
+    <strong>数据安全：</strong>所有用户数据存储在中国境内服务器，API 密钥采用银行级加密存储，用户输入的内容会经过阿里云内容安全审核，登录认证采用行业标准的 JWT 方案。
+  </div>
+</div>
+
+</div>
+
+<div class="footer">
+  <p>AI 情感陪伴产品 &middot; 聊天场景技术方案 &middot; 2026-04-03</p>
+  <p style="margin-top:4px;">本文档基于当前代码实现和设计文档整理，用于产品方案对齐</p>
+</div>
+
+</body>
+</html>

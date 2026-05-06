@@ -1,0 +1,178 @@
+[
+  {
+    "category": "philosophy",
+    "subcategory": "mindfulness",
+    "title": "活在当下",
+    "content": "过去已经过去，未来还未到来，我们真正拥有的只有当下这一刻。当我们过度沉溺于过去的遗憾或担忧未来的不确定性时，我们错过了此刻的美好。学会珍惜现在，专注于眼前的人和事，你会发现生活中充满了值得感恩的时刻。活在当下不是逃避责任，而是全然地投入到生命的每一个瞬间。",
+    "tags": ["mindfulness", "presence", "awareness", "now"],
+    "reference": "正念哲学"
+  },
+  {
+    "category": "philosophy",
+    "subcategory": "mindfulness",
+    "title": "专注的力量",
+    "content": "在这个充满干扰的世界里，专注是一种稀缺的能力。当你全神贯注于一件事情时，你会进入心流状态，体验到深层的满足和效率。减少多任务处理，一次只做一件事，你会发现工作质量提高了，压力减少了，生活也更有意义了。专注是通往卓越的桥梁。",
+    "tags": ["mindfulness", "focus", "flow", "presence"],
+    "reference": "心流理论"
+  },
+  {
+    "category": "philosophy",
+    "subcategory": "gratitude",
+    "title": "感恩的力量",
+    "content": "感恩不仅是一种美德，更是一种能显著提升幸福感的心态。每天花几分钟思考你感恩的事物，无论大小——一杯温暖的咖啡、朋友的微笑、或是一个安静的时刻。感恩帮助我们从匮乏心态转向富足心态，看到生活中已有的美好，而不是缺失的东西。",
+    "tags": ["gratitude", "happiness", "appreciation", "positivity"],
+    "reference": "积极心理学"
+  },
+  {
+    "category": "philosophy",
+    "subcategory": "gratitude",
+    "title": "感恩逆境",
+    "content": "真正的感恩不仅是感谢好事，也包括感谢那些让我们成长的挑战和困难。每一次挫折都携带着成长的种子，每一次痛苦都是智慧的邀请。当我们学会从困难中找到意义，感恩它们带来的教训和力量，我们就获得了超越苦难的自由。正如古人所说：'塞翁失马，焉知非福。'",
+    "tags": ["gratitude", "resilience", "growth", "adversity"],
+    "reference": "斯多葛哲学"
+  },
+  {
+    "category": "philosophy",
+    "subcategory": "acceptance",
+    "title": "接纳的艺术",
+    "content": "接纳不是放弃或认输，而是与现实和平相处。当我们停止与不可改变的事情抗争，我们就释放了巨大的能量去改变那些我们可以改变的事。接纳自己的不完美，接纳他人的不同，接纳生活的不确定性。接纳是智慧的起点，改变的催化剂，内心平静的基石。",
+    "tags": ["acceptance", "peace", "wisdom", "letting_go"],
+    "reference": "接纳承诺疗法"
+  },
+  {
+    "category": "philosophy",
+    "subcategory": "acceptance",
+    "title": "放下的智慧",
+    "content": "紧握拳头，什么也抓不住；张开双手，整个世界都在其中。放下不是失去，而是为新的美好腾出空间。放下对过去的执念，放下对未来的过度规划，放下对他人的期待，放下对完美的追求。当你学会放下，你会惊讶地发现，生活变得更加轻松和自由。",
+    "tags": ["acceptance", "letting_go", "freedom", "peace"],
+    "reference": "禅宗智慧"
+  },
+  {
+    "category": "philosophy",
+    "subcategory": "meaning",
+    "title": "生命的意义",
+    "content": "生命的意义不是找到的，而是创造的。它不藏在某个遥远的地方等待发现，而是在你每天的选择、行动和关系中逐渐显现。通过承担责任、建立连接、追求成长、服务他人，你赋予生命独特的意义。不要等待意义来敲门，而是主动去创造一个有意义的人生。",
+    "tags": ["meaning", "purpose", "life", "creation"],
+    "reference": "意义疗法"
+  },
+  {
+    "category": "philosophy",
+    "subcategory": "meaning",
+    "title": "小善举的大意义",
+    "content": "不要小看小小的善举。一个微笑、一句鼓励的话、一个倾听的耳朵，都可能成为某人一天中最温暖的时刻。意义不一定来自伟大的成就，更多时候它藏在日常的小事中。当你用心对待每一个人，认真做好每一件小事，你就在编织一张意义之网，连接自己与他人，点亮生命的火花。",
+    "tags": ["meaning", "kindness", "connection", "daily"],
+    "reference": "存在主义"
+  },
+  {
+    "category": "philosophy",
+    "subcategory": "balance",
+    "title": "生活的平衡",
+    "content": "生活像走钢丝，需要在多个方面保持平衡：工作与休息、给予与接受、独处与社交、努力与放松。极端的任何一方都会带来失衡。平衡不是静态的状态，而是动态的调整。时刻觉察自己的需要，灵活地在不同领域间分配时间和精力，这是生活艺术的精髓。",
+    "tags": ["balance", "harmony", "life", "equilibrium"],
+    "reference": "中庸之道"
+  },
+  {
+    "category": "philosophy",
+    "subcategory": "balance",
+    "title": "知足常乐",
+    "content": "在这个鼓励不断追求更多的社会里，知足是一种反叛，也是一种智慧。知足不是满足于现状不再努力，而是欣赏已经拥有的同时继续成长。当你能在简单的事物中找到满足——一顿家常饭、一次深谈、一个安静的午后——你就掌握了幸福的密码。知足的人最富有。",
+    "tags": ["balance", "contentment", "happiness", "simplicity"],
+    "reference": "道家哲学"
+  },
+  {
+    "category": "philosophy",
+    "subcategory": "growth",
+    "title": "持续成长",
+    "content": "生命是一个不断学习和成长的过程。保持好奇心，拥抱新体验，勇于走出舒适区。每一次挑战都是扩展自我边界的机会，每一次失败都是通往成功的阶梯。不要因为年龄或环境而停止成长。记住，成长的速度不重要，重要的是方向——只要持续向前，就在创造更好的自己。",
+    "tags": ["growth", "learning", "improvement", "development"],
+    "reference": "成长型思维"
+  },
+  {
+    "category": "philosophy",
+    "subcategory": "growth",
+    "title": "从舒适区到成长区",
+    "content": "成长总是在舒适区之外发生。当你感到紧张、不确定或有点害怕时，这正是成长的信号。不要逃避不适感，它是你扩展边界的证明。勇敢地迈出那一步，尝试新事物，学习新技能，结识新朋友。每次跨越舒适区，你都会发现一个更强大、更自信的自己。",
+    "tags": ["growth", "courage", "challenge", "comfort_zone"],
+    "reference": "心理学"
+  },
+  {
+    "category": "philosophy",
+    "subcategory": "resilience",
+    "title": "韧性的人生",
+    "content": "生活不会总是按照计划进行，韧性让我们在风暴中保持站立。韧性不是感觉不到痛苦或困难，而是在跌倒后能够重新站起的能力。它像肌肉一样，可以通过挑战和练习变得更强。每次你选择继续前行而不是放弃，你就在培养韧性。记住，最坚韧的人不是从不跌倒，而是跌倒后总能爬起。",
+    "tags": ["resilience", "strength", "perseverance", "courage"],
+    "reference": "积极心理学"
+  },
+  {
+    "category": "philosophy",
+    "subcategory": "resilience",
+    "title": "在困难中寻找礼物",
+    "content": "每个困难都带着一份礼物，虽然包装可能很丑陋。失业可能带来新的职业方向，失恋可能开启更健康的关系，疾病可能改变生活优先级。这不是美化苦难，而是在苦难中保持希望的眼睛。当你学会问'这个困难要教我什么？'而不是'为什么是我？'，你就掌握了转化的力量。",
+    "tags": ["resilience", "perspective", "learning", "transformation"],
+    "reference": "存在主义"
+  },
+  {
+    "category": "philosophy",
+    "subcategory": "connection",
+    "title": "连接的价值",
+    "content": "人类是社会性动物，深度的连接是幸福和健康的关键。在这个数字化的时代，真正的连接变得更加珍贵。放下手机，面对面地交流；不只是分享好消息，也分享脆弱和挣扎；不只倾听话语，也倾听背后的情感。深度的连接让生活变得丰富，让孤独变成独处的宁静。",
+    "tags": ["connection", "relationship", "community", "belonging"],
+    "reference": "关系心理学"
+  },
+  {
+    "category": "philosophy",
+    "subcategory": "connection",
+    "title": "倾听的力量",
+    "content": "真正的倾听是送给他人最珍贵的礼物。在快节奏的生活中，我们往往急于表达、建议或评判，而忘记了简单地倾听。放下你的想法，全神贯注于对方，听他们的话语、语气、沉默。当你真正倾听时，你不仅理解了对方，也创造了深度的连接和治愈的空间。",
+    "tags": ["connection", "listening", "presence", "empathy"],
+    "reference": "沟通艺术"
+  },
+  {
+    "category": "philosophy",
+    "subcategory": "simplicity",
+    "title": "简约的生活",
+    "content": "在一个崇尚更多的文化里，选择更少是一种智慧。简化物质拥有，留下真正重要的；简化日程安排，为重要的事留出空间；简化信息输入，减少数字噪音。简约不是剥夺，而是聚焦——通过减少干扰，让生活的精华得以显现。少即是多，简单即是丰富。",
+    "tags": ["simplicity", "minimalism", "clarity", "focus"],
+    "reference": "极简主义"
+  },
+  {
+    "category": "philosophy",
+    "subcategory": "simplicity",
+    "title": "慢下来的艺术",
+    "content": "快节奏的生活让我们错过了很多美好。慢下来不是懒惰，而是有意识地生活。慢慢吃饭，品味食物的味道；慢慢走路，感受周围的风景；慢慢说话，思考自己的表达。当你放慢脚步，你会发现生活的细节，减少焦虑，增加满足感。慢是一种能力，也是一种选择。",
+    "tags": ["simplicity", "slow", "mindfulness", "quality"],
+    "reference": "慢生活运动"
+  },
+  {
+    "category": "philosophy",
+    "subcategory": "authenticity",
+    "title": "真实的自我",
+    "content": "在这个充满期待的世界里，做真实的自己需要勇气。卸下面具，承认自己的脆弱，接受自己的不完美。真实不是完美，而是诚实——对自己的感受诚实，对自己的需要诚实，对自己的限制诚实。当你敢于真实，你会吸引真正欣赏你的人，建立真正深刻的关系，活出真正属于你的人生。",
+    "tags": ["authenticity", "self", "truth", "courage"],
+    "reference": "人本主义心理学"
+  },
+  {
+    "category": "philosophy",
+    "subcategory": "authenticity",
+    "title": "忠于内心",
+    "content": "外面的声音很多——社会期待、家人要求、同伴压力——但最重要的声音来自内心。花时间独处，倾听自己的真实想法和感受。什么是你真正想要的？什么让你感到活著？忠于内心可能意味着走一条少有人走的路，但那是你的路，你的真实，你的人生。",
+    "tags": ["authenticity", "intuition", "self", "truth"],
+    "reference": "存在主义"
+  },
+  {
+    "category": "philosophy",
+    "subcategory": "wisdom",
+    "title": "年龄的智慧",
+    "content": "年龄不是负担，而是财富。每一年的生命都带来更多的经验、更深的理解、更广的视角。不要害怕变老，而要拥抱它带来的智慧和从容。年轻人有活力，年长者有深度，每个阶段都有其独特的美好。记住，你没有变老，你只是变得更像你自己。",
+    "tags": ["wisdom", "aging", "life", "perspective"],
+    "reference": "发展心理学"
+  },
+  {
+    "category": "philosophy",
+    "subcategory": "wisdom",
+    "title": "智慧的三个问题",
+    "content": "面对人生的抉择时，问自己三个问题：这件事在一年后还重要吗？五年后呢？十年后呢？这些问题帮你区分暂时的烦恼和真正重要的事情。很多时候，我们为小事焦虑，却忽略了生命中的大事。智慧就是知道什么值得在乎，什么可以放下，把有限的精力投入到真正重要的事情上。",
+    "tags": ["wisdom", "perspective", "priorities", "life"],
+    "reference": "哲学思辨"
+  }
+]

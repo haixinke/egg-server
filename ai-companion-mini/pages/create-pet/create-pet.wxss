@@ -1,0 +1,91 @@
+.create-pet {
+  padding: 48rpx 36rpx;
+  min-height: 100vh;
+  background: var(--color-page-bg);
+}
+
+/* ===== 默认头像区 ===== */
+.avatar-section {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 64rpx;
+}
+
+.default-avatar {
+  width: 180rpx;
+  height: 180rpx;
+  border-radius: var(--radius-circle);
+  animation: float-subtle 4s ease-in-out infinite;
+}
+
+/* ===== 表单 — Claude 编辑风格 ===== */
+.form-section {
+  margin-bottom: 44rpx;
+}
+
+.form-label {
+  font: var(--font-title);
+  color: var(--color-near-black);
+  display: block;
+  margin-bottom: 14rpx;
+  letter-spacing: 0.2rpx;
+}
+
+.form-hint {
+  font: var(--font-caption);
+  color: var(--color-stone-gray);
+  display: block;
+  margin-bottom: 16rpx;
+  letter-spacing: 0.2rpx;
+}
+
+.form-input {
+  background: var(--color-input-bg);
+  border-radius: var(--radius-card);
+  padding: 26rpx 28rpx;
+  font-size: 28rpx;
+  font-family: var(--font-sans);
+  color: var(--color-near-black);
+  border: 1px solid var(--gray-200);
+  box-shadow: 0 0 0 1px var(--gray-200);
+  letter-spacing: 0.2rpx;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-input:focus {
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 1px var(--color-brand);
+}
+
+.datetime-row {
+  display: flex;
+  gap: 20rpx;
+}
+
+.datetime-picker {
+  flex: 1;
+  background: var(--color-input-bg);
+  border-radius: var(--radius-card);
+  padding: 26rpx 28rpx;
+  font-size: 28rpx;
+  font-family: var(--font-sans);
+  color: var(--color-olive-gray);
+  border: 1px solid var(--gray-200);
+  box-shadow: 0 0 0 1px var(--gray-200);
+  letter-spacing: 0.2rpx;
+  transition: all 0.15s ease;
+}
+
+.datetime-picker:active {
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 1px var(--color-brand);
+}
+
+.submit-section {
+  margin-top: 80rpx;
+}
+
+@keyframes float-subtle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6rpx); }
+}

@@ -1,0 +1,265 @@
+spring:
+  application:
+    name: ai-companion
+
+  # 数据源配置
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:ai_companion}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:arch_pass}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  # 任务执行配置（异步处理）
+  task:
+    execution:
+      pool:
+        core-size: 4
+        max-size: 16
+        queue-capacity: 100
+      thread-name-prefix: async-
+
+# 服务器配置
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /api/v1
+
+# MyBatis-Plus配置
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+  global-config:
+    db-config:
+      id-type: auto
+      # 逻辑删除配置（暂时禁用，数据库表中没有 is_deleted 字段）
+  #      logic-delete-field: isDeleted
+  #      logic-delete-value: 1
+  #      logic-not-delete-value: 0
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-handlers-package: com.aicompanion.infrastructure.handler
+
+# JWT配置
+jwt:
+  secret: ${JWT_SECRET:dev-secret-key-change-in-production-min-32-chars-long}
+  expiration: ${JWT_EXPIRATION:1800000}  # ✅ 30分钟（原24小时过长，缩短为30分钟）
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000}  # 7天
+
+# 微信配置
+wechat:
+  # 小程序配置
+  mini-program:
+    appid: ${WECHAT_MINI_APP_ID:}
+    secret: ${WECHAT_MINI_APP_SECRET:}
+    code2session-url: https://api.weixin.qq.com/sns/jscode2session
+  # Web扫码登录配置
+  web:
+    appid: ${WECHAT_OPEN_APP_ID:}
+    secret: ${WECHAT_OPEN_APP_SECRET:}
+    login-url: https://open.weixin.qq.com/connect/qrconnect
+
+# 提示词构建器配置
+prompt:
+  max-tokens: 3000                    # 最大Token数（为系统提示词预留）
+  default-history-count: 5           # 默认历史消息数量
+  default-knowledge-count: 3          # 默认知识库条目数量
+  chinese-char-to-token-ratio: 2.0    # 中文Token转换比例
+  english-word-to-token-ratio: 1.3    # 英文Token转换比例
+  truncate-reserve-ratio: 0.9         # 截断时保留的比例
+
+# 加密配置
+encryption:
+  key: ${ENCRYPTION_KEY:qHGtpd6RcN0UhhPSwp7vBC1XhWxlsAtMFsfJYACUkR0=}
+
+# 调试配置
+debug:
+  store-chat-prompt: true  # 开发环境开启，存储完整提示词用于调试
+
+# 日志配置
+logging:
+  level:
+    root: INFO
+    com.aicompanion: DEBUG
+    com.baomidou.mybatisplus: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# SpringDoc配置
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    tags-sorter: alpha
+    operations-sorter: alpha
+
+# Actuator配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: when-authorized
+    prometheus:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        memory.retrieval.latency: true
+        memory.extraction.latency: true
+        embedding.api.latency: true
+      percentiles:
+        memory.retrieval.latency: 0.5,0.95,0.99
+        memory.extraction.latency: 0.5,0.95,0.99
+        embedding.api.latency: 0.5,0.95,0.99
+
+# LLM配置（重构版 - 从数据库迁移到YML）
+llm:
+  # 主供应商
+  primary: doubao
+
+  # 备用供应商列表（按优先级排序）
+  fallback:
+    - zhipu
+    - qwen
+
+  # 超时配置
+  timeout:
+    connect: 5000   # 连接超时（毫秒）
+    read: 30000     # 读取超时（毫秒）
+
+  # 故障转移配置
+  failure-handling:
+    max-retries: 3           # 最大重试次数
+    retry-delay: 1000        # 重试延迟（毫秒）
+    log-failures: true       # 记录失败日志
+
+  # 供应商配置
+  providers:
+    doubao:
+      api-key: ${DOUBAO_API_KEY:}
+      api-url: https://ark.cn-beijing.volces.com/api/v3/chat/completions
+      models:
+        chat: ep-20260404113842-xwxf5
+        emotion: ep-20260404113842-xwxf5
+        memory: ep-20260405111037-6gkgs
+      temperature: 0.7
+      max-tokens: 1024
+      top-p: 0.9
+
+    zhipu:
+      api-key: ${ZHIPU_API_KEY:}
+      api-url: https://open.bigmodel.cn/api/paas/v4/chat/completions
+      models:
+        chat: glm-4-air
+        emotion: glm-4-flash
+        memory: glm-4-air
+      timeout: 30
+      max-retries: 3
+
+    qwen:
+      api-key: ${DASHSCOPE_API_KEY:}
+      api-url: https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions
+      models:
+        chat: qwen-turbo
+        emotion: qwen-turbo
+        memory: qwen-turbo
+      temperature: 0.7
+      max-tokens: 1024
+
+# Embedding配置（重构版）
+embedding:
+  # 主供应商
+  primary: zhipu
+
+  # 备用供应商
+  fallback:
+    - doubao
+
+  # 超时配置
+  timeout:
+    connect: 5000
+    read: 30000
+
+  # 故障转移配置
+  failure-handling:
+    max-retries: 2
+    retry-delay: 1000
+    log-failures: true
+
+  # 供应商配置
+  providers:
+    zhipu:
+      api-key: ${ZHIPU_API_KEY:}
+      api-url: https://open.bigmodel.cn/api/paas/v4/embeddings
+      model: embedding-3
+      batch-size: 100
+      max-tokens: 8192
+
+    doubao:
+      api-key: ${DOUBAO_API_KEY:}
+      api-url: https://ark.cn-beijing.volces.com/api/v3/embeddings/multimodal
+      model: ep-20260405111037-6gkgs
+      batch-size: 50
+      max-tokens: 2048
+
+# WebClient配置（连接池）
+webclient:
+  connection:
+    max-connections: 100        # 最大连接数
+    max-idle-time: 20000        # 最大空闲时间（毫秒）
+    connect-timeout: 5000       # 连接超时（毫秒）
+    read-timeout: 30000         # 读取超时（毫秒）
+    write-timeout: 10000        # 写入超时（毫秒）
+
+# 记忆系统配置
+memory:
+  # 自动提取配置
+  auto-extract:
+    enabled: true           # 是否自动提取记忆
+    async: true             # 是否异步执行
+  # 记忆检索配置
+  retrieval:
+    top-k: 5                # 默认检索Top-K条记忆
+    min-similarity: 0.7     # 最小相似度阈值
+  # 提取配置
+  extraction:
+    llm:
+      timeout: 30
+      max-retries: 2
+    hybrid:
+      use-llm: true
+      llm-threshold: 50
+      max-memories-per-turn: 5
+    importance:
+      default-fact: 0.5
+      default-emotion: 0.6
+      default-event: 0.7
+
+# 情绪分析配置
+emotion:
+  analyzer-type: hybrid
+  llm:
+    provider: doubao              # 情绪分析使用的 LLM 提供商（zhipu | doubao）
+    model: glm-4-flash           # 智谱配置（provider=zhipu 时使用）
+    temperature: 0.1
+    max-tokens: 200
+    timeout-ms: 1500
+    doubao:                      # 豆包配置（provider=doubao 时使用）
+      model: ep-20260404113842-xwxf5
+      temperature: 0.1
+      max-tokens: 200
+      timeout-ms: 1500
+    fallback-confidence-threshold: 0.3

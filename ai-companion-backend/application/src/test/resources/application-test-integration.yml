@@ -1,0 +1,76 @@
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5432/ai_companion
+    username: postgres
+    password: arch_pass
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      database: 0
+      timeout: 5000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+logging:
+  level:
+    com.aicompanion: DEBUG
+    com.aicompanion.infrastructure.repository.mapper: DEBUG
+    org.testcontainers: INFO
+    org.testcontainers.containers.PostgreSQLContainer: DEBUG
+    org.postgresql: DEBUG
+    org.mybatis.spring: TRACE
+    com.zaxxer.hikari: DEBUG
+
+# 智谱AI Embedding配置
+embedding:
+  zhipu:
+    api-key: 123ceb4d52ba449fbe3bc3688a6fb004.8vZm0mIqsh8vhNeM
+    api-url: https://open.bigmodel.cn/api/paas/v4/embeddings
+    model: embedding-3
+    timeout: 30
+    max-retries: 3
+
+# 智谱AI Chat配置（保留原有配置）
+zhipu:
+  api:
+    enabled: true
+    chat:
+      model: glm-4
+      timeout: 60000
+
+# 记忆系统配置
+memory:
+  extraction:
+    enabled: true
+    async: true
+  retrieval:
+    top-k: 5
+    similarity-threshold: 0.7
+    cache-enabled: true
+    cache-ttl: 300
+
+# 知识库配置
+knowledge:
+  data-path: data/knowledge
+  auto-init:
+    enabled: false  # 测试环境禁用自动初始化，手动控制
+
+# 加密配置（测试环境使用固定密钥）
+encryption:
+  key: MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI=  # Base64编码的32字节(256位)AES密钥

@@ -1,0 +1,16 @@
+<view class="pet-avatar" style="width: {{size}}rpx; height: {{size}}rpx;" bind:tap="onTap">
+  <image
+    wx:if="{{avatarUrl}}"
+    class="pet-avatar__image"
+    src="{{avatarUrl}}"
+    mode="aspectFill"
+    style="width: {{size}}rpx; height: {{size}}rpx;"
+  />
+  <image
+    wx:else
+    class="pet-avatar__image"
+    src="/images/ai-robot.png"
+    mode="aspectFill"
+    style="width: {{size}}rpx; height: {{size}}rpx;"
+  />
+</view>

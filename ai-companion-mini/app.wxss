@@ -1,0 +1,286 @@
+/* ===== 设计系统变量 — Claude/Anthropic 暖色编辑风格 ===== */
+page {
+  /* 品牌色系 */
+  --color-brand: #c96442;
+  --color-brand-light: #d97757;
+  --color-brand-bg: rgba(201, 100, 66, 0.08);
+
+  /* 主色 — 暖中性色阶（每个灰都带黄棕底色） */
+  --color-near-black: #141413;
+  --color-charcoal: #4d4c48;
+  --color-olive-gray: #5e5d59;
+  --color-stone-gray: #87867f;
+  --color-dark-warm: #3d3d3a;
+  --color-warm-silver: #b0aea5;
+
+  /* 灰阶梯度（暖色调） */
+  --gray-50: #faf9f5;
+  --gray-100: #f5f4ed;
+  --gray-200: #f0eee6;
+  --gray-300: #e8e6dc;
+  --gray-400: #d1cfc5;
+  --gray-500: #b0aea5;
+  --gray-600: #87867f;
+  --gray-700: #5e5d59;
+  --gray-800: #4d4c48;
+  --gray-900: #30302e;
+
+  /* 背景色 — 羊皮纸色系 */
+  --color-page-bg: #f5f4ed;
+  --color-card-bg: #faf9f5;
+  --color-input-bg: #faf9f5;
+  --color-chat-bg: #f5f4ed;
+  --color-white: #ffffff;
+
+  /* 文字色 */
+  --color-title: var(--color-near-black);
+  --color-body: var(--color-olive-gray);
+  --color-subtitle: var(--color-stone-gray);
+  --color-border: var(--gray-200);
+
+  /* 五行配色（保留，用于性格面板彩色点缀） */
+  --el-metal: #FFD54F;
+  --el-metal-bg: #FFF8E1;
+  --el-wood: #81C784;
+  --el-wood-bg: #E8F5E9;
+  --el-water: #64B5F6;
+  --el-water-bg: #E3F2FD;
+  --el-fire: #FF8A65;
+  --el-fire-bg: #FBE9E7;
+  --el-earth: #A1887F;
+  --el-earth-bg: #EFEBE9;
+
+  /* 情绪配色（保留，用于情绪指示） */
+  --em-happy: #FFB74D;
+  --em-sad: #90CAF9;
+  --em-angry: #EF5350;
+  --em-lonely: #B0BEC5;
+  --em-anxious: #FF8A65;
+  --em-grateful: #AED581;
+  --em-confused: #CE93D8;
+  --em-excited: #FF7043;
+  --em-neutral: #B39DDB;
+
+  /* 圆角 — Claude 慷慨圆角体系 */
+  --radius-sm: 6px;
+  --radius-card: 12px;
+  --radius-pill: 25px;
+  --radius-circle: 50%;
+  --radius-bubble: 18px;
+
+  /* 阴影 — Ring 阴影系统（暖色调光晕） */
+  --shadow-sm: 0 1px 2px rgba(20, 20, 19, 0.04);
+  --shadow-md: 0 0 0 1px rgba(20, 20, 19, 0.05);
+  --shadow-ring: 0 0 0 1px var(--gray-300);
+  --shadow-ring-hover: 0 0 0 1px var(--gray-400);
+  --shadow-whisper: 0 4px 24px rgba(20, 20, 19, 0.05);
+  --shadow-lg: 0 8px 32px rgba(20, 20, 19, 0.08);
+  --shadow-xl: 0 16px 48px rgba(20, 20, 19, 0.10);
+
+  /* 字体系统 — Serif 标题 + Sans UI */
+  --font-serif: Georgia, 'Noto Serif SC', 'Songti SC', serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  --font-mono: 'SF Mono', 'Menlo', 'PingFang SC', monospace;
+
+  --font-display: 500 48rpx/1.10 var(--font-serif);
+  --font-title: 500 34rpx/1.25 var(--font-serif);
+  --font-body: 400 28rpx/1.65 var(--font-sans);
+  --font-caption: 400 24rpx/1.55 var(--font-sans);
+  --font-small: 400 22rpx/1.50 var(--font-sans);
+  --font-mono-style: 400 22rpx/1.40 var(--font-mono);
+  --font-label: 400 20rpx/1.50 var(--font-sans);
+
+  background-color: var(--color-page-bg);
+  color: var(--color-body);
+  font: var(--font-body);
+  letter-spacing: 0.2rpx;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== 通用卡片 — Ivory 暖色 ===== */
+.card {
+  background: var(--color-card-bg);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--gray-200);
+}
+
+/* ===== 通用按钮 — Terracotta 品牌色 ===== */
+.btn-primary {
+  background: var(--color-brand);
+  color: var(--color-white);
+  border-radius: var(--radius-card);
+  text-align: center;
+  padding: 26rpx 0;
+  font-size: 30rpx;
+  font-weight: 500;
+  font-family: var(--font-sans);
+  line-height: 1;
+  border: none;
+  letter-spacing: 0.5rpx;
+  box-shadow: 0 0 0 1px var(--color-brand);
+}
+
+.btn-primary::after {
+  border: none;
+}
+
+.btn-primary:active {
+  transform: scale(0.97);
+  opacity: 0.9;
+  transition: all 0.12s ease;
+}
+
+/* Warm Sand 次级按钮 */
+.btn-secondary {
+  background: var(--gray-300);
+  color: var(--color-charcoal);
+  border-radius: var(--radius-card);
+  text-align: center;
+  padding: 20rpx 36rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  font-family: var(--font-sans);
+  line-height: 1;
+  border: none;
+  letter-spacing: 0.5rpx;
+  box-shadow: 0 0 0 1px var(--gray-300);
+}
+
+.btn-secondary::after {
+  border: none;
+}
+
+.btn-secondary:active {
+  transform: scale(0.97);
+  opacity: 0.85;
+  transition: all 0.12s ease;
+}
+
+/* 白色胶囊按钮 */
+.btn-white {
+  background: var(--color-white);
+  color: var(--color-near-black);
+  border-radius: var(--radius-card);
+  text-align: center;
+  padding: 20rpx 36rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  font-family: var(--font-sans);
+  line-height: 1;
+  border: 1px solid var(--gray-200);
+  letter-spacing: 0.5rpx;
+  box-shadow: 0 0 0 1px var(--gray-200);
+}
+
+.btn-white::after {
+  border: none;
+}
+
+/* ===== 通用标签 — 暖色药丸 ===== */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 6rpx 18rpx;
+  border-radius: var(--radius-pill);
+  font-size: 22rpx;
+  font-weight: 500;
+  font-family: var(--font-sans);
+  color: var(--color-body);
+  background: var(--gray-200);
+  letter-spacing: 0.2rpx;
+}
+
+/* ===== 进度条（暖色） ===== */
+.progress-bar {
+  width: 100%;
+  height: 6px;
+  background: var(--gray-200);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-bar__fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--color-brand);
+  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ===== 空状态 ===== */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 0;
+  color: var(--color-subtitle);
+  font: var(--font-caption);
+}
+
+.empty-state__icon {
+  font-size: 64rpx;
+  margin-bottom: 16rpx;
+  opacity: 0.3;
+  color: var(--color-stone-gray);
+}
+
+.empty-state__text {
+  font-size: 26rpx;
+  letter-spacing: 0.2rpx;
+}
+
+/* ===== 区块标题 — Serif ===== */
+.section-title {
+  font: var(--font-title);
+  color: var(--color-title);
+  margin-bottom: 24rpx;
+  letter-spacing: 0.2rpx;
+}
+
+/* ===== Mono 标签 ===== */
+.mono-label {
+  font: var(--font-mono-style);
+  text-transform: uppercase;
+  letter-spacing: 2rpx;
+  color: var(--color-stone-gray);
+}
+
+/* ===== 分割线 — 奶油色 ===== */
+.divider {
+  height: 1px;
+  background: var(--gray-200);
+  margin: 24rpx 0;
+}
+
+/* ===== 入场动画 — 柔和暖调 ===== */
+@keyframes fade-in-up {
+  0% { opacity: 0; transform: translateY(12rpx); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes scale-in {
+  0% { opacity: 0; transform: scale(0.96); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.anim-fade-in-up {
+  animation: fade-in-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-fade-in {
+  animation: fade-in 0.3s ease both;
+}
+
+.anim-scale-in {
+  animation: scale-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ===== 隐藏滚动条 ===== */
+::-webkit-scrollbar {
+  display: none;
+}

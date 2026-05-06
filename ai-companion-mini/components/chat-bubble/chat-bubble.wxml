@@ -1,0 +1,12 @@
+<view class="chat-bubble chat-bubble--{{isUser ? 'user' : 'ai'}}">
+  <view class="chat-bubble__content" wx:if="{{content}}">
+    <text>{{content}}</text>
+    <!-- AI消息提示图标 -->
+    <view class="chat-bubble__prompt-icon" wx:if="{{!isUser && messageId}}" bindtap="onPromptTap">
+      <text class="chat-bubble__prompt-text">i</text>
+    </view>
+  </view>
+  <view class="chat-bubble__time" wx:if="{{formattedTime}}">
+    <text>{{formattedTime}}</text>
+  </view>
+</view>

@@ -1,0 +1,37 @@
+{
+  "pages": [
+    "pages/chat/chat",
+    "pages/memory/memory",
+    "pages/create-pet/create-pet"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#F5F4ED",
+    "navigationBarTitleText": "笨笨陪伴",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F5F4ED"
+  },
+  "tabBar": {
+    "color": "#87867F",
+    "selectedColor": "#C96442",
+    "backgroundColor": "#FAF9F5",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/chat/chat",
+        "text": "聊天",
+        "iconPath": "images/tabbar/chat.png",
+        "selectedIconPath": "images/tabbar/chat-active.png"
+      },
+      {
+        "pagePath": "pages/memory/memory",
+        "text": "记忆",
+        "iconPath": "images/tabbar/memory.png",
+        "selectedIconPath": "images/tabbar/memory-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

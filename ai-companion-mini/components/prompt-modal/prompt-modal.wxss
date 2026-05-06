@@ -1,0 +1,213 @@
+.prompt-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.prompt-modal--visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.prompt-modal__mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(20, 20, 19, 0.5);
+  backdrop-filter: blur(4px);
+}
+
+.prompt-modal__container {
+  position: relative;
+  width: 85%;
+  max-width: 640rpx;
+  max-height: 70vh;
+  background: var(--color-card-bg);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-xl);
+  display: flex;
+  flex-direction: column;
+  transform: scale(0.95);
+  transition: transform 0.2s ease;
+}
+
+.prompt-modal--visible .prompt-modal__container {
+  transform: scale(1);
+}
+
+.prompt-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28rpx 28rpx 20rpx;
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.prompt-modal__title {
+  font: var(--font-title);
+  font-size: 32rpx;
+  color: var(--color-near-black);
+  letter-spacing: 0.2rpx;
+}
+
+.prompt-modal__close {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-circle);
+  background: var(--gray-200);
+}
+
+.prompt-modal__close:active {
+  background: var(--gray-300);
+}
+
+.prompt-modal__close-icon {
+  font-size: 36rpx;
+  color: var(--color-stone-gray);
+  line-height: 1;
+}
+
+.prompt-modal__content {
+  flex: 1;
+  max-height: 50vh;
+  padding: 24rpx 28rpx;
+  background: var(--gray-100);
+  box-sizing: border-box;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+.prompt-modal__rich-text {
+  font-family: var(--font-sans);
+  font-size: 26rpx;
+  line-height: 1.7;
+  color: var(--color-charcoal);
+  word-break: break-all;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* rich-text 内部样式 - 使用标准 HTML 标签 */
+.prompt-modal__rich-text h1 {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: var(--color-near-black);
+  margin: 28rpx 0 20rpx;
+  padding-bottom: 12rpx;
+  border-bottom: 2px solid var(--color-brand);
+}
+
+.prompt-modal__rich-text h2 {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--color-near-black);
+  margin: 24rpx 0 16rpx;
+  padding-bottom: 8rpx;
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.prompt-modal__rich-text h3 {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--color-charcoal);
+  margin: 20rpx 0 12rpx;
+}
+
+.prompt-modal__rich-text p {
+  font-size: 26rpx;
+  line-height: 1.7;
+  color: var(--color-charcoal);
+  margin: 12rpx 0;
+}
+
+.prompt-modal__rich-text ul,
+.prompt-modal__rich-text ol {
+  margin: 12rpx 0;
+  padding-left: 32rpx;
+}
+
+.prompt-modal__rich-text li {
+  font-size: 26rpx;
+  line-height: 1.7;
+  color: var(--color-charcoal);
+  margin: 8rpx 0;
+}
+
+.prompt-modal__rich-text b,
+.prompt-modal__rich-text strong {
+  font-weight: 600;
+  color: var(--color-near-black);
+}
+
+.prompt-modal__rich-text .markdown-bold {
+  font-weight: 600;
+  color: var(--color-near-black);
+}
+
+.prompt-modal__rich-text pre {
+  font-family: var(--font-mono);
+  background: var(--color-card-bg);
+  padding: 16rpx;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--gray-200);
+  margin: 12rpx 0;
+  overflow-x: auto;
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.prompt-modal__rich-text pre code {
+  font-family: var(--font-mono);
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.prompt-modal__rich-text code {
+  font-family: var(--font-mono);
+  background: var(--gray-200);
+  padding: 2rpx 8rpx;
+  border-radius: 4rpx;
+  color: var(--color-brand);
+  font-size: 24rpx;
+}
+
+.prompt-modal__footer {
+  padding: 20rpx 28rpx 28rpx;
+  border-top: 1px solid var(--gray-200);
+}
+
+.prompt-modal__copy {
+  padding: 20rpx 0;
+  background: var(--color-brand);
+  border-radius: var(--radius-pill);
+  text-align: center;
+}
+
+.prompt-modal__copy:active {
+  opacity: 0.85;
+}
+
+.prompt-modal__copy-text {
+  font-size: 28rpx;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  color: #fff;
+  letter-spacing: 0.5rpx;
+}

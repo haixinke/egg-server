@@ -1,0 +1,46 @@
+<view class="create-pet">
+  <!-- 默认头像 -->
+  <view class="avatar-section">
+    <image class="default-avatar" src="/images/ai-robot.png" mode="aspectFit" />
+  </view>
+
+  <!-- 名字输入 -->
+  <view class="form-section">
+    <text class="form-label">给她起个名字</text>
+    <input
+      class="form-input"
+      placeholder="例如：小智"
+      maxlength="20"
+      value="{{petName}}"
+      bindinput="onNameInput"
+    />
+  </view>
+
+  <!-- 出生时间 -->
+  <view class="form-section">
+    <text class="form-label">它的出生时刻</text>
+    <text class="form-hint">（出生时刻决定宠物的生辰八字）</text>
+    <view class="datetime-row">
+      <picker mode="date" value="{{birthDate}}" bindchange="onDateChange">
+        <view class="datetime-picker">
+          <text>📅 {{birthDate}}</text>
+        </view>
+      </picker>
+      <picker mode="time" value="{{birthTime}}" bindchange="onTimeChange">
+        <view class="datetime-picker">
+          <text>🕐 {{birthTime}}</text>
+        </view>
+      </picker>
+    </view>
+  </view>
+
+  <!-- 提交按钮 -->
+  <view class="submit-section">
+    <button
+      class="btn-primary"
+      bindtap="onSubmit"
+      disabled="{{submitting}}"
+      loading="{{submitting}}"
+    >开始陪伴</button>
+  </view>
+</view>

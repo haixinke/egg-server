@@ -1,0 +1,9 @@
+{
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "chat-bubble": "../../components/chat-bubble/chat-bubble",
+    "pet-avatar": "../../components/pet-avatar/pet-avatar",
+    "prompt-modal": "../../components/prompt-modal/prompt-modal"
+  }
+}

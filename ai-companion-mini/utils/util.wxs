@@ -1,0 +1,28 @@
+function toFixed(value, digits) {
+  if (value === null || value === undefined) return '0'
+  return Number(value).toFixed(digits)
+}
+
+function trim(str) {
+  if (!str) return ''
+  var result = ''
+  var start = 0
+  var end = str.length - 1
+  while (start <= end && str.charAt(start) === ' ') start++
+  while (end >= start && str.charAt(end) === ' ') end--
+  for (var i = start; i <= end; i++) {
+    result += str.charAt(i)
+  }
+  return result
+}
+
+function slice(str, start, end) {
+  if (!str) return ''
+  return str.slice(start, end)
+}
+
+module.exports = {
+  toFixed: toFixed,
+  trim: trim,
+  slice: slice,
+}

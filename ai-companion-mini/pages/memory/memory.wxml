@@ -1,0 +1,90 @@
+<wxs module="util" src="../../utils/util.wxs" />
+<wxs module="fmt">
+  module.exports = {
+    typeLabel: function(t) {
+      var lower = t && t.toLowerCase ? t.toLowerCase() : ''
+      if (lower === 'fact') return '事实'
+      if (lower === 'emotion') return '情感'
+      if (lower === 'event') return '事件'
+      return '事件'
+    },
+    typeClass: function(t) {
+      var lower = t && t.toLowerCase ? t.toLowerCase() : ''
+      if (lower === 'fact') return 'tag--fact'
+      if (lower === 'emotion') return 'tag--emotion'
+      if (lower === 'event') return 'tag--event'
+      return ''
+    },
+  }
+</wxs>
+<view class="memory-page">
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-bar__inner">
+      <view class="search-bar__icon">
+        <view class="search-bar__lens"></view>
+      </view>
+      <input
+        class="search-bar__input"
+        placeholder="搜索记忆..."
+        placeholder-class="search-bar__placeholder"
+        value="{{searchKeyword}}"
+        bindinput="onSearchInput"
+        bindconfirm="onSearchConfirm"
+        confirm-type="search"
+      />
+      <view class="search-bar__clear" wx:if="{{searchKeyword}}" bindtap="onSearchClear">
+        <view class="search-bar__clear-x"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 类型筛选 Tab -->
+  <view class="tab-bar">
+    <view
+      class="tab-item {{currentTab === item.key ? 'tab-item--active' : ''}}"
+      wx:for="{{tabs}}"
+      wx:key="key"
+      data-tab="{{item.key}}"
+      bindtap="onTabChange"
+    >
+      <text>{{item.label}}</text>
+    </view>
+  </view>
+
+  <!-- 搜索结果提示 -->
+  <view class="search-hint" wx:if="{{isSearchMode}}">
+    <text class="search-hint__text">搜索 "{{searchKeyword}}" 的结果 · 按相关度排序</text>
+    <text class="search-hint__clear" bindtap="onSearchClear">清除</text>
+  </view>
+
+  <!-- 记忆列表 -->
+  <view class="memory-list" wx:if="{{memories.length > 0}}">
+    <view class="memory-card card" wx:for="{{memories}}" wx:key="id">
+      <text class="memory-card__content">{{item.content}}</text>
+      <view class="memory-card__footer">
+        <view class="memory-card__tag-group">
+          <view class="tag {{fmt.typeClass(item.memoryType)}}">{{fmt.typeLabel(item.memoryType)}}</view>
+          <view class="tag tag--importance--{{item.importance >= 0.8 ? 'high' : item.importance >= 0.5 ? 'mid' : 'low'}}" wx:if="{{item.importance}}">{{item.importance >= 0.8 ? '重要' : item.importance >= 0.5 ? '一般' : '普通'}}</view>
+        </view>
+        <text class="memory-card__time">{{util.slice(item.createdAt, 5, 16)}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载更多 -->
+  <view class="load-more" wx:if="{{hasMore && memories.length > 0}}">
+    <text class="load-more__text">{{loading ? '加载中...' : '上拉加载更多'}}</text>
+  </view>
+
+  <!-- 已经到底 -->
+  <view class="load-more" wx:if="{{!hasMore && memories.length > 0 && !loading}}">
+    <text class="load-more__text load-more__text--end">— 已经到底了，没有更多记忆了 —</text>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{memories.length === 0 && !loading}}">
+    <text class="empty-state__icon">~</text>
+    <text class="empty-state__text">{{isSearchMode ? '没有找到相关记忆' : '还没有记忆，快去聊天吧'}}</text>
+  </view>
+</view>

@@ -1,0 +1,7 @@
+.pet-avatar {
+  flex-shrink: 0;
+}
+
+.pet-avatar__image {
+  border-radius: var(--radius-circle);
+}

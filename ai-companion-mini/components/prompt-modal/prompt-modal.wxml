@@ -1,0 +1,19 @@
+<view class="prompt-modal {{visible ? 'prompt-modal--visible' : ''}}">
+  <view class="prompt-modal__mask" bindtap="onClose"></view>
+  <view class="prompt-modal__container">
+    <view class="prompt-modal__header">
+      <text class="prompt-modal__title">提示词预览</text>
+      <view class="prompt-modal__close" bindtap="onClose">
+        <text class="prompt-modal__close-icon">×</text>
+      </view>
+    </view>
+    <scroll-view class="prompt-modal__content" scroll-y enhanced show-scrollbar="{{true}}">
+      <rich-text nodes="{{formattedContent}}" class="prompt-modal__rich-text"></rich-text>
+    </scroll-view>
+    <view class="prompt-modal__footer">
+      <view class="prompt-modal__copy" bindtap="onCopy">
+        <text class="prompt-modal__copy-text">复制内容</text>
+      </view>
+    </view>
+  </view>
+</view>
